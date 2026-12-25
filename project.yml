@@ -1,0 +1,65 @@
+name: IADB
+options:
+  developmentLanguage: en
+  bundleIdPrefix: com.jensyleo
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "6.0"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+packages:
+  IADBCore:
+    path: IADBCore
+targets:
+  IADB:
+    type: application
+    platform: macOS
+    sources:
+      - App/Sources
+      - path: App/Resources
+        excludes: [Info.plist]
+    dependencies:
+      - package: IADBCore
+        product: IADBCore
+    info:
+      path: App/Resources/Info.plist
+      properties:
+        CFBundleName: IADB
+        CFBundleDisplayName: IADB
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: $(DEVELOPMENT_LANGUAGE)
+        NSHumanReadableCopyright: "Copyright © 2026 Jensy Leonardo Martínez Cruz. GPLv3."
+        LSApplicationCategoryType: public.app-category.board-games
+        LSMultipleInstancesProhibited: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jensyleo.iadb
+        DEVELOPMENT_LANGUAGE: en
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+  IADBTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests]
+    dependencies:
+      - target: IADB
+      - package: IADBCore
+        product: IADBCore
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  IADB:
+    build:
+      targets:
+        IADB: all
+    test:
+      targets: [IADBTests]
