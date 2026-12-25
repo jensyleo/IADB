@@ -22,14 +22,19 @@ import AppKit
 import ObjectiveC
 
 /// Buttons, pop-ups, menus, tabs and alerts take their lettering from AppKit's system fonts and
-/// ignore the view's font. In Aurebesh those factories are replaced for this process only, so that
-/// nothing is left in Latin letters.
-enum AurebeshSystemFont {
-    static func install() {
-        for name in ["systemFontOfSize:", "boldSystemFontOfSize:", "menuFontOfSize:", "menuBarFontOfSize:",
-                     "messageFontOfSize:", "controlContentFontOfSize:", "labelFontOfSize:",
-                     "titleBarFontOfSize:", "toolTipsFontOfSize:", "paletteFontOfSize:"] {
-            replace(name) { (_: AnyObject, size: CGFloat) -> NSFont? in font(size) }
+/// ignore the view's font. Those factories are replaced for this process only, so that they use
+/// the app's lettering too: Libre Franklin, or Aurebesh when the player reads it.
+enum AppKitLettering {
+    private nonisolated(unsafe) static var aurebesh = false
+
+    static func install(aurebesh: Bool) {
+        self.aurebesh = aurebesh
+        for name in ["systemFontOfSize:", "menuFontOfSize:", "menuBarFontOfSize:", "messageFontOfSize:",
+                     "controlContentFontOfSize:", "labelFontOfSize:", "toolTipsFontOfSize:", "paletteFontOfSize:"] {
+            replace(name) { (_: AnyObject, size: CGFloat) -> NSFont? in font(size, bold: false) }
+        }
+        for name in ["boldSystemFontOfSize:", "titleBarFontOfSize:"] {
+            replace(name) { (_: AnyObject, size: CGFloat) -> NSFont? in font(size, bold: true) }
         }
         for name in ["systemFontOfSize:weight:", "monospacedDigitSystemFontOfSize:weight:"] {
             replaceWeighted(name)
@@ -41,22 +46,31 @@ enum AurebeshSystemFont {
         }
     }
 
+    /// Whether a font is already one of the app's own.
+    private static func isOwn(_ font: NSFont) -> Bool {
+        ["Aurebesh", "LibreFranklin", "StarJedi"].contains { font.fontName.hasPrefix($0) }
+    }
+
     private static func substitute(in type: AnyClass) {
         let selector = NSSelectorFromString("setFont:")
         guard let method = class_getInstanceMethod(type, selector) else { return }
         typealias SetFont = @convention(c) (AnyObject, Selector, NSFont?) -> Void
         let original = unsafeBitCast(method_getImplementation(method), to: SetFont.self)
         let make: @convention(block) (AnyObject, NSFont?) -> Void = { target, asked in
-            let own = asked.map { $0.fontName.hasPrefix("Aurebesh") ? $0 : font($0.pointSize) ?? $0 }
+            let own = asked.map {
+                isOwn($0) ? $0 : font($0.pointSize, bold: $0.fontDescriptor.symbolicTraits.contains(.bold)) ?? $0
+            }
             original(target, selector, own)
         }
         // Added to the class itself, so that a method inherited from its parent is left alone there.
         class_replaceMethod(type, selector, imp_implementationWithBlock(make), method_getTypeEncoding(method))
     }
 
-    /// Aurebesh letters are wide, so they are drawn a little smaller. Zero means the standard size.
-    private static func font(_ size: CGFloat) -> NSFont? {
-        NSFont(name: "AurebeshAF-Canon", size: (size > 0 ? size : 13) * 0.82)
+    /// Zero means the standard size. Aurebesh letters are wide, so they are drawn a little smaller.
+    private static func font(_ size: CGFloat, bold: Bool) -> NSFont? {
+        let size = size > 0 ? size : 13
+        if aurebesh { return NSFont(name: "AurebeshAF-Canon", size: size * 0.82) }
+        return NSFont(name: bold ? "LibreFranklin-Thin_Bold" : "LibreFranklin-Thin_Regular", size: size)
     }
 
     private static func replace(_ name: String, with make: @escaping @convention(block) (AnyObject, CGFloat) -> NSFont?) {
@@ -66,7 +80,9 @@ enum AurebeshSystemFont {
 
     private static func replaceWeighted(_ name: String) {
         guard let method = class_getClassMethod(NSFont.self, NSSelectorFromString(name)) else { return }
-        let make: @convention(block) (AnyObject, CGFloat, CGFloat) -> NSFont? = { _, size, _ in font(size) }
+        let make: @convention(block) (AnyObject, CGFloat, CGFloat) -> NSFont? = { _, size, weight in
+            font(size, bold: weight >= NSFont.Weight.semibold.rawValue)
+        }
         method_setImplementation(method, imp_implementationWithBlock(make))
     }
 }

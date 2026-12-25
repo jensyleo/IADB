@@ -207,7 +207,7 @@ struct TokenBar<Figure: TokenHolder>: View {
                         .opacity(count > 0 ? 1 : full ? 0.12 : 0.35)
                         .overlay(alignment: .bottomTrailing) {
                             if count > 1 {
-                                Text("\(count)").font(.system(size: size * 0.4, weight: .bold)).padding(2)
+                                Text("\(count)").font(Theme.text(size * 0.45, bold: true)).padding(2)
                                     .background(Theme.danger, in: Circle())
                             }
                         }

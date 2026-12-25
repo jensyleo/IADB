@@ -373,6 +373,21 @@ public struct Player: Codable, Identifiable, Hashable, TokenHolder {
 
     public var isWounded: Bool { storedWounded ?? false }
 
+    /// The same hero as at the start of a mission: no damage, strain, tokens or used cards.
+    public func rested() -> Player {
+        var player = self
+        player.wounds = 0
+        player.strain = 0
+        player.storedWounded = nil
+        player.storedActivated = nil
+        player.storedConditions = nil
+        player.storedTokens = nil
+        player.storedUsed = nil
+        player.storedSpecial = nil
+        player.cards = cards.map { TableCard(id: $0.id, cardID: $0.cardID) }
+        return player
+    }
+
     /// Turns the hero sheet over. Becoming wounded discards the damage and lowers
     /// endurance and speed by one; standing up again restores them.
     public mutating func setWounded(_ wounded: Bool) {
@@ -486,6 +501,10 @@ public struct Session: Codable, Hashable {
     private var storedLog: [LogLine]?
     /// The card of the mission being played, when it was picked from the library.
     public var missionCard: UUID?
+    /// The campaign this mission belongs to.
+    public var campaign: UUID?
+    /// What the campaign put on the table, to tell what the mission changed.
+    public var campaignStart: Campaign.Start?
 
     /// What has happened at the table.
     public var log: [LogLine] {
@@ -544,6 +563,12 @@ public struct Database: Codable, Hashable {
     private var storedOwned: Set<String>?
     private var storedCopies: [String: Int]?
     private var storedLinks: [CatalogResource]?
+    private var storedCampaigns: [Campaign]?
+
+    public var campaigns: [Campaign] {
+        get { storedCampaigns ?? [] }
+        set { storedCampaigns = newValue.isEmpty ? nil : newValue }
+    }
 
     /// Web links the player added.
     public var links: [CatalogResource] {
@@ -611,6 +636,12 @@ public struct Database: Codable, Hashable {
             session.players[index].cards.removeAll { $0.cardID == id }
         }
         session.imperial.cards.removeAll { $0.cardID == id }
+        for index in campaigns.indices {
+            for player in campaigns[index].players.indices {
+                campaigns[index].players[player].cards.removeAll { $0.cardID == id }
+            }
+            campaigns[index].imperial.cards.removeAll { $0.cardID == id }
+        }
         for index in shelves.indices { shelves[index].cards.remove(id) }
         favorites.cards.remove(id)
     }

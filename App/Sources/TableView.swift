@@ -33,6 +33,8 @@ struct TableView: View {
     @State private var addingEnemy = false
     @State private var settingUp = false
     @State private var looking: Card?
+    @State private var guiding = false
+    @State private var finishing = false
     @State private var newObjective = ""
     @State private var index = CardIndex(cards: [], catalog: [])
     @State private var roster: [HeroKit] = []
@@ -56,33 +58,48 @@ struct TableView: View {
     var body: some View {
         @Bindable var store = store
         VStack(spacing: 8) {
-            HStack(spacing: 14) {
+            if let campaign = store.db.campaigns.first(where: { $0.id == store.db.session.campaign }) {
+                HStack(spacing: 8) {
+                    Label("Campaign: \(campaign.name)", systemImage: "flag").font(Theme.row)
+                    Spacer()
+                    Button("Finish Mission…") { finishing = true }.buttonStyle(NeonButtonStyle())
+                }
+                .padding(.horizontal, 18).padding(.vertical, 6)
+                .neonPanel()
+            }
+            // Aurebesh letters are wide: the gaps close up so the buttons keep their whole names.
+            HStack(spacing: Theme.aurebesh ? 8 : 14) {
                 Text("Mission").font(Theme.row).foregroundStyle(.secondary).fixedSize()
                 TextField("Mission name", text: $store.db.session.mission)
                     .textFieldStyle(.plain).starTitle(26)
                     // Framed, so an empty or very short name still reads as a place to write.
                     .padding(.horizontal, 8).padding(.vertical, 3)
-                    .frame(maxWidth: 420)
+                    .frame(minWidth: 120, maxWidth: 420)
                     .background(.white.opacity(0.06))
                     .overlay(Rectangle().strokeBorder(Theme.line.opacity(0.4), lineWidth: 1))
                 if let card = store.db.session.missionCard.flatMap(store.card) {
                     Button("Mission Card", systemImage: "doc.text.image") { looking = card }
                         .labelStyle(.iconOnly).buttonStyle(NeonButtonStyle()).help("Mission Card")
                 }
+                if !store.db.session.mission.isEmpty {
+                    Button("Mission Guide", systemImage: "book") { guiding = true }
+                        .labelStyle(.iconOnly).buttonStyle(NeonButtonStyle()).help("Mission Guide")
+                }
                 Spacer(minLength: 0)
                 if !store.db.session.players.isEmpty {
                     let acted = store.db.session.players.filter(\.activated).count + store.db.session.allies.filter(\.activated).count
                     Text("Activated \(acted) of \(store.db.session.players.count + store.db.session.allies.count)")
-                        .font(Theme.callout.monospacedDigit()).foregroundStyle(.secondary).fixedSize()
+                        .font(Theme.callout.monospacedDigit()).foregroundStyle(.secondary)
+                        .lineLimit(1).minimumScaleFactor(0.5)
                 }
                 Counter(title: "Round", value: $store.db.session.round, minimum: 1).fixedSize()
-                Button("End Round") { store.db.session.endRound() }.buttonStyle(NeonButtonStyle())
+                Button("End Round") { store.db.session.endRound() }.buttonStyle(NeonButtonStyle()).fixedSize()
                 Counter(title: "Threat", value: $store.db.session.threat).fixedSize()
                 Button("Find Card", systemImage: "magnifyingglass") {
                     NotificationCenter.default.post(name: .findCard, object: nil)
                 }
                 .labelStyle(.iconOnly).buttonStyle(NeonButtonStyle()).help("Find Card")
-                Button("New Game…") { settingUp = true }.buttonStyle(NeonButtonStyle())
+                Button("New Game…") { settingUp = true }.buttonStyle(NeonButtonStyle()).fixedSize()
                 HStack(spacing: 4) {
                     LayoutMenu()
                     Toggle("Side Panel", systemImage: "sidebar.right", isOn: $showSide).hoverTip(Text("Side Panel"))
@@ -157,6 +174,10 @@ struct TableView: View {
             }
         }
         .sheet(item: $looking) { LookView(card: $0) }
+        .sheet(isPresented: $finishing) {
+            if let campaign = store.db.session.campaign { FinishMissionSheet(campaign: campaign) }
+        }
+        .sheet(isPresented: $guiding) { MissionGuideSheet(mission: store.db.session.mission) }
     }
 
     private func rebuild() {

@@ -94,9 +94,9 @@ private struct FaceView: View {
             symbols("shield.fill", face.block)
             symbols("arrow.triangle.2.circlepath", face.evade)
             symbols("xmark.circle.fill", face.dodge ? 1 : 0)
-            if face.accuracy > 0 { Text(verbatim: "\(face.accuracy)").font(.system(size: 14, weight: .heavy)) }
+            if face.accuracy > 0 { Text(verbatim: "\(face.accuracy)").font(Theme.text(14, bold: true)) }
         }
-        .font(.system(size: 11, weight: .bold))
+        .font(Theme.text(11, bold: true))
         .foregroundStyle(die.ink)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(die.color)

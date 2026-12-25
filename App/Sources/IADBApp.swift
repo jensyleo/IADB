@@ -28,7 +28,7 @@ struct IADBApp: App {
 
     init() {
         Theme.registerFonts(library: Store.defaultRoot)
-        if Theme.aurebesh { AurebeshSystemFont.install() }
+        AppKitLettering.install(aurebesh: Theme.aurebesh)
     }
 
     var body: some Scene {
@@ -97,12 +97,13 @@ func chooseFiles(into store: Store) {
 
 struct RootView: View {
     enum Section: Hashable {
-        case table, rules, manuals, library, heroes, figures, tiles, markers, dice, components, collection, documents, resources, favorites
+        case table, campaign, rules, manuals, library, heroes, figures, tiles, markers, dice, components, collection, documents, resources, favorites
         case shelf(UUID)
 
         var title: LocalizedStringKey {
             switch self {
             case .table: "Game Table"
+            case .campaign: "Campaign"
             case .rules: "Rulebooks"
             case .manuals: "Manuals by Box"
             case .library: "Cards"
@@ -125,6 +126,7 @@ struct RootView: View {
         var icon: String {
             switch self {
             case .table: "rectangle.3.group"
+            case .campaign: "flag"
             case .rules: "book"
             case .manuals: "shippingbox"
             case .library: "square.grid.2x2"
@@ -144,7 +146,7 @@ struct RootView: View {
     }
 
     private static let groups: [(title: LocalizedStringKey, id: String, sections: [Section])] = [
-        ("Play", "play", [.table]),
+        ("Play", "play", [.table, .campaign]),
         ("Rules", "rules", [.rules, .manuals]),
         ("Collection", "collection", [.library, .heroes, .figures, .tiles, .markers, .dice, .components, .collection]),
         ("Manage", "manage", [.documents, .resources]),
@@ -213,6 +215,7 @@ struct RootView: View {
             Group {
                 switch section ?? .table {
                 case .table: TableView()
+                case .campaign: CampaignView()
                 case .library: LibraryView()
                 case .heroes: HeroesView()
                 case .figures: FiguresView()

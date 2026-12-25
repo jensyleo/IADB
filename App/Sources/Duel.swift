@@ -562,7 +562,7 @@ struct DuelView: View {
                                 if let index = chosen.wrappedValue.firstIndex(of: token) { chosen.wrappedValue.remove(at: index) }
                             } label: {
                                 Label("\(spent)", systemImage: "minus.circle.fill")
-                                    .font(.system(size: 15, weight: .bold))
+                                    .font(Theme.text(15, bold: true))
                                     .padding(.horizontal, 5).padding(.vertical, 2)
                                     .background(Theme.danger, in: .capsule)
                             }

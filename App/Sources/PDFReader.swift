@@ -25,6 +25,8 @@ import SwiftUI
 /// The system PDF viewer with a thumbnail sidebar, for reading whole documents.
 struct PDFReader: NSViewRepresentable {
     let url: URL
+    /// The page to open at, counted from 1.
+    var page = 1
 
     func makeNSView(context: Context) -> NSStackView {
         let view = PDFView()
@@ -32,6 +34,10 @@ struct PDFReader: NSViewRepresentable {
         view.displayMode = .singlePageContinuous
         view.autoScales = true
         view.backgroundColor = .clear
+        if page > 1, let start = view.document?.page(at: page - 1) {
+            // The view has no size yet, so it moves once it has been laid out.
+            DispatchQueue.main.async { view.go(to: start) }
+        }
 
         let thumbnails = PDFThumbnailView()
         thumbnails.pdfView = view

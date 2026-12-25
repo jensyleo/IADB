@@ -45,13 +45,16 @@ enum Theme {
     static func display(_ size: CGFloat) -> Font {
         aurebesh ? alien(size * 0.7) : .custom("LibreFranklin-Thin_Bold", size: size * 0.82)
     }
-    static var body: Font { aurebesh ? alien(11) : .custom("LibreFranklin-Thin_Regular", size: 12.5) }
-    static var caption: Font { aurebesh ? alien(9.5) : .caption }
-    static var caption2: Font { aurebesh ? alien(9) : .caption2 }
-    static var callout: Font { aurebesh ? alien(10.5) : .callout }
-    /// Only for controls that otherwise keep the system's lettering; nil leaves them as they are.
-    static var row: Font? { aurebesh ? alien(10.5) : nil }
-    static var number: Font { aurebesh ? alien(13) : .title3 }
+    static func text(_ size: CGFloat, bold: Bool = false) -> Font {
+        aurebesh ? alien(size * 0.88) : .custom(bold ? "LibreFranklin-Thin_Bold" : "LibreFranklin-Thin_Regular", size: size)
+    }
+    static var body: Font { text(12.5) }
+    static var caption: Font { text(11) }
+    static var caption2: Font { text(10) }
+    static var callout: Font { text(12) }
+    /// For rows and pickers, which do not take the environment's font by themselves.
+    static var row: Font? { text(13) }
+    static var number: Font { text(15) }
 
     /// The film-logo lettering is a fan font that may not be redistributed with the app: it is used
     /// only when the player has put it in the library's `fonts` folder.
@@ -175,7 +178,8 @@ struct NeonButtonStyle: ButtonStyle {
         var body: some View {
             let lit = enabled && (selected || configuration.isPressed)
             configuration.label
-                .font(Theme.display(15)).textCase(.uppercase).kerning(1)
+                // Aurebesh has a single case and is already wide: no capitals or spacing to add.
+                .font(Theme.display(15)).textCase(Theme.aurebesh ? nil : .uppercase).kerning(Theme.aurebesh ? 0 : 1)
                 // A long label shrinks rather than breaking in two.
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .padding(.horizontal, 8)

@@ -11,6 +11,7 @@
 		034967587F231E36DDBACCCC /* ComponentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0117661D8367C1944558CE5B /* ComponentsView.swift */; };
 		08074B7DCC806B91BDD90240 /* LibreFranklin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5954999B12F1CAA5C1D2FEFC /* LibreFranklin.ttf */; };
 		0D3A0F1F02BABAB4F5CD0893 /* Panels.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2D2D1074101E465A69F96C9 /* Panels.swift */; };
+		0FE673DF1EA5418841270377 /* MissionGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F385502176AF1C995B60567 /* MissionGuide.swift */; };
 		1359282A79E922C6CB0F2211 /* FiguresView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60D45AB4562454E60A4E9BE8 /* FiguresView.swift */; };
 		1562E0BCF513559D8E5DE395 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EE8F7AC9DA6CAFB584CA3E6 /* Store.swift */; };
 		156566010CF9BA26D6729966 /* PlayerMatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 085D2ECFA9E371C038B68975 /* PlayerMatView.swift */; };
@@ -44,7 +45,6 @@
 		972A385EC9B97086CF4DE97A /* Backdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 216B19E963565C6FD511D2E1 /* Backdrop.swift */; };
 		978EE0CC7113FF8FA7EF3F97 /* Abilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58D44E06476F1982F3805F9D /* Abilities.swift */; };
 		9C4BF396612E5C34295EFAEC /* GameTerms.strings in Resources */ = {isa = PBXBuildFile; fileRef = DEABE659FA10D83F9B9ACC29 /* GameTerms.strings */; };
-		A12249FE3BEA88E3F25A6EE2 /* AurebeshSystemFont.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C7ABAB1E819726D0719F1C8 /* AurebeshSystemFont.swift */; };
 		A5C77428D6BE07EE5E6EB6FC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2A829F6F460CC739C9793293 /* Assets.xcassets */; };
 		AD758120D80E64C55B4D8286 /* DocumentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E107850FE6B81C798CD2ECE /* DocumentsView.swift */; };
 		B6317FB984A53FCE8DC335CF /* TableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A675A4D7A7F6E6D00A50F36E /* TableView.swift */; };
@@ -54,8 +54,10 @@
 		D24B2E95D5BD57973843F07D /* ResourcesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11711067E5876822AC55BE95 /* ResourcesView.swift */; };
 		D5D1675F921F3EA86C5D2BC8 /* IADBApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04F01E1B8F0F359E68DA7E5B /* IADBApp.swift */; };
 		D9070C414944D68EA73A6825 /* Language.swift in Sources */ = {isa = PBXBuildFile; fileRef = 203B2CC328859623CB2A90AE /* Language.swift */; };
+		E193F8BB0CD57D665C281C59 /* CampaignView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90B311E4691C5CD5C41A17A7 /* CampaignView.swift */; };
 		E29211E7F5374E4D2BFF80F0 /* CropView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7542FCEA83EE64633E8A86E /* CropView.swift */; };
 		E80B344EBAF7E26EF21C43FD /* TeamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E6EFFDB424422D2C322BC49 /* TeamView.swift */; };
+		EBD439F2AB1813DFB9ACA1C8 /* AppKitLettering.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58276848AAB2C44527DC5CB3 /* AppKitLettering.swift */; };
 		F3D779CC94158A000C873A14 /* HelpTopic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02A4A90A647BF7828BAADCE5 /* HelpTopic.swift */; };
 /* End PBXBuildFile section */
 
@@ -89,6 +91,7 @@
 		4D3AD559201AE67F83836641 /* IADBTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = IADBTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		555313016123CF2963FFE43C /* IADBCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = IADBCore; path = IADBCore; sourceTree = SOURCE_ROOT; };
 		56559B547B100F0601F92520 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		58276848AAB2C44527DC5CB3 /* AppKitLettering.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppKitLettering.swift; sourceTree = "<group>"; };
 		58D44E06476F1982F3805F9D /* Abilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Abilities.swift; sourceTree = "<group>"; };
 		5954999B12F1CAA5C1D2FEFC /* LibreFranklin.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = LibreFranklin.ttf; sourceTree = "<group>"; };
 		5FBF9BE6C082078A27040DD2 /* Compare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Compare.swift; sourceTree = "<group>"; };
@@ -101,9 +104,10 @@
 		84669A9E1C4E1C3AD19A4701 /* Uninstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Uninstaller.swift; sourceTree = "<group>"; };
 		8DF84406F9C35CA2F57A5F4A /* Fighters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fighters.swift; sourceTree = "<group>"; };
 		8EE8F7AC9DA6CAFB584CA3E6 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
-		9C7ABAB1E819726D0719F1C8 /* AurebeshSystemFont.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AurebeshSystemFont.swift; sourceTree = "<group>"; };
+		90B311E4691C5CD5C41A17A7 /* CampaignView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CampaignView.swift; sourceTree = "<group>"; };
 		9CE8BC44B1504D0424E37A9F /* ShelfViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfViews.swift; sourceTree = "<group>"; };
 		9E6B4B92A422C1FB1099FDFB /* TilesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TilesView.swift; sourceTree = "<group>"; };
+		9F385502176AF1C995B60567 /* MissionGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MissionGuide.swift; sourceTree = "<group>"; };
 		9FE7F793214DBCA9BC2D7E4F /* TableSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableSheets.swift; sourceTree = "<group>"; };
 		A675A4D7A7F6E6D00A50F36E /* TableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableView.swift; sourceTree = "<group>"; };
 		AEAC25797A23361BE8E9C56A /* TableParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableParts.swift; sourceTree = "<group>"; };
@@ -167,8 +171,9 @@
 			isa = PBXGroup;
 			children = (
 				58D44E06476F1982F3805F9D /* Abilities.swift */,
-				9C7ABAB1E819726D0719F1C8 /* AurebeshSystemFont.swift */,
+				58276848AAB2C44527DC5CB3 /* AppKitLettering.swift */,
 				216B19E963565C6FD511D2E1 /* Backdrop.swift */,
+				90B311E4691C5CD5C41A17A7 /* CampaignView.swift */,
 				E09A9FD7D744261E3D0BE214 /* CatalogPicker.swift */,
 				D87C2B3AC8C4F5E3FA0E7008 /* CollectionView.swift */,
 				5FBF9BE6C082078A27040DD2 /* Compare.swift */,
@@ -190,6 +195,7 @@
 				203B2CC328859623CB2A90AE /* Language.swift */,
 				4324694D286CCFD692D67C20 /* LibraryView.swift */,
 				E7BE9259B0841535089B03FD /* MarkersView.swift */,
+				9F385502176AF1C995B60567 /* MissionGuide.swift */,
 				C2D2D1074101E465A69F96C9 /* Panels.swift */,
 				BCA29A9D4D8CFDC371E30549 /* PDFReader.swift */,
 				085D2ECFA9E371C038B68975 /* PlayerMatView.swift */,
@@ -364,8 +370,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				978EE0CC7113FF8FA7EF3F97 /* Abilities.swift in Sources */,
-				A12249FE3BEA88E3F25A6EE2 /* AurebeshSystemFont.swift in Sources */,
+				EBD439F2AB1813DFB9ACA1C8 /* AppKitLettering.swift in Sources */,
 				972A385EC9B97086CF4DE97A /* Backdrop.swift in Sources */,
+				E193F8BB0CD57D665C281C59 /* CampaignView.swift in Sources */,
 				0271EDC9A31CEA0EDAB65231 /* CatalogPicker.swift in Sources */,
 				93B99070B91906466940FE16 /* CollectionView.swift in Sources */,
 				5F5F94B9D9672C28C3ED6B25 /* Compare.swift in Sources */,
@@ -387,6 +394,7 @@
 				D9070C414944D68EA73A6825 /* Language.swift in Sources */,
 				1929CE4D7F1045256FF0E12D /* LibraryView.swift in Sources */,
 				312B4B96DE2EB3F3FE2DA0D7 /* MarkersView.swift in Sources */,
+				0FE673DF1EA5418841270377 /* MissionGuide.swift in Sources */,
 				D11FAE97F23B1D14F97AB804 /* PDFReader.swift in Sources */,
 				0D3A0F1F02BABAB4F5CD0893 /* Panels.swift in Sources */,
 				156566010CF9BA26D6729966 /* PlayerMatView.swift in Sources */,
@@ -521,7 +529,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -540,7 +548,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -605,7 +613,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -618,7 +626,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

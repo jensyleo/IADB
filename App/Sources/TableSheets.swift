@@ -101,6 +101,10 @@ struct NewGameSheet: View {
                 }
             }
             Text("Players, counters and enemies are cleared. Your library is kept.").font(Theme.caption).foregroundStyle(.secondary)
+            if store.db.session.campaign != nil {
+                Label("The campaign mission on the table has not been recorded and will be lost.", systemImage: "exclamationmark.triangle.fill")
+                    .font(Theme.caption).foregroundStyle(Theme.warning)
+            }
             HStack {
                 Text("\(chosen.count) selected (up to \(limit))").foregroundStyle(.secondary)
                 Spacer()

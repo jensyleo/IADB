@@ -30,6 +30,7 @@ System Settings → Privacy & Security → Open Anyway.
 - On-device text recognition (English and Spanish) and accent-insensitive search.
 - Catalog of components, products and links, imported from your own JSON files (the app ships none).
 - Game table with players, card states, counters, round, threat, enemies and objectives.
+- Campaigns: heroes, rewards, Empire and mission results kept between games, and each mission looked up in your own campaign guide.
 - Everything is stored locally; no network access.
 
 ## Your data

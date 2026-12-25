@@ -276,9 +276,9 @@ struct AboutView: View {
             Text("A digital game table for your own board game cards.")
                 .multilineTextAlignment(.center)
             Text("Unofficial fan project. It is not affiliated with or endorsed by the owners of the game, and it brings no game material.")
-                .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                .font(Theme.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Text("Copyright © 2026 Jensy Leonardo Martínez Cruz. Free software under the GNU General Public License v3.0, with NO WARRANTY.")
-                .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                .font(Theme.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
         }
         .padding(24)
