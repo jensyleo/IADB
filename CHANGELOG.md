@@ -6,6 +6,11 @@ All notable changes to **IADB**. Format based on
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-29
+
+### Added
+- Settings → Audio: looping music and sounds for dice, hero damage, a wounded hero and a new round, from your own files. Off by default.
+
 ## [1.2.0] - 2026-12-29
 
 ### Added

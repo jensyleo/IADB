@@ -287,6 +287,7 @@ struct RootView: View {
         .sheet(isPresented: $searching) { SearchSheet().environment(store) }
         .letteredButtons()
         .overlay { HyperspaceJump(round: store.db.session.round) }
+        .soundtrack(store)
         .sheet(item: $editedShelf) { shelf in
             ShelfSheet(shelf: shelf) { section = .shelf($0) }
         }

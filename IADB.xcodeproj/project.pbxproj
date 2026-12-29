@@ -36,6 +36,7 @@
 		6AD5078CA3F3A720D41EB99B /* TableSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FE7F793214DBCA9BC2D7E4F /* TableSheets.swift */; };
 		6CF9EDD7D494AEBCE0B52288 /* SkirmishMapsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FECBF07ED7244F204956A9B8 /* SkirmishMapsView.swift */; };
 		6F0DB5B5A7FBE909BDDEC642 /* SearchSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5E5356D9A719D0B91315081 /* SearchSheet.swift */; };
+		744033DA60AEB7FD25547B2E /* Audio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B6C93B1BAB4354F32B38EDD /* Audio.swift */; };
 		842D0E9583C2C6CF5A67C8D0 /* IADBCore in Frameworks */ = {isa = PBXBuildFile; productRef = B492C46EB7E76133B170FC2B /* IADBCore */; };
 		8466711F7CB24078DC1234E4 /* PropertiesSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2676846438ACEC8B4701621D /* PropertiesSheet.swift */; };
 		8B51CB05FB25C9E931150859 /* ShelfViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CE8BC44B1504D0424E37A9F /* ShelfViews.swift */; };
@@ -88,6 +89,7 @@
 		2A829F6F460CC739C9793293 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2B045CE6B7C13E71105728FA /* IADB.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IADB.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2E6EFFDB424422D2C322BC49 /* TeamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamView.swift; sourceTree = "<group>"; };
+		3B6C93B1BAB4354F32B38EDD /* Audio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Audio.swift; sourceTree = "<group>"; };
 		4324694D286CCFD692D67C20 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
 		4A866F863CE92089026A5668 /* ModelsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelsView.swift; sourceTree = "<group>"; };
 		4D3AD559201AE67F83836641 /* IADBTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = IADBTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -174,6 +176,7 @@
 			children = (
 				58D44E06476F1982F3805F9D /* Abilities.swift */,
 				58276848AAB2C44527DC5CB3 /* AppKitLettering.swift */,
+				3B6C93B1BAB4354F32B38EDD /* Audio.swift */,
 				216B19E963565C6FD511D2E1 /* Backdrop.swift */,
 				90B311E4691C5CD5C41A17A7 /* CampaignView.swift */,
 				E09A9FD7D744261E3D0BE214 /* CatalogPicker.swift */,
@@ -374,6 +377,7 @@
 			files = (
 				978EE0CC7113FF8FA7EF3F97 /* Abilities.swift in Sources */,
 				EBD439F2AB1813DFB9ACA1C8 /* AppKitLettering.swift in Sources */,
+				744033DA60AEB7FD25547B2E /* Audio.swift in Sources */,
 				972A385EC9B97086CF4DE97A /* Backdrop.swift in Sources */,
 				E193F8BB0CD57D665C281C59 /* CampaignView.swift in Sources */,
 				0271EDC9A31CEA0EDAB65231 /* CatalogPicker.swift in Sources */,
@@ -533,7 +537,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -552,7 +556,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -617,7 +621,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -630,7 +634,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

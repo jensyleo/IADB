@@ -267,6 +267,7 @@ struct SettingsView: View {
             TabView {
                 Tab("Ambience", systemImage: "sparkles") { AmbienceSettings() }
                 Tab("View", systemImage: "rectangle.split.3x1") { PanelSettings() }
+                Tab("Audio", systemImage: "speaker.wave.2") { AudioSettings() }
                 Tab("Data", systemImage: "externaldrive") { DataSettings() }
             }
             Divider()

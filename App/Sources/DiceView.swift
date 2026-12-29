@@ -243,6 +243,7 @@ struct DiceView: View {
 
     /// Throws every die, or only one of those on the table. The faces tumble for a moment before they stop.
     private func roll(_ one: Int? = nil) {
+        Audio.shared.play(.dice, in: store.root)
         rolling?.cancel()
         if one == nil { thrown = (attackDice + defenseDice).enumerated().map { Thrown(id: $0.offset, die: $0.element) } }
         let moving = thrown.indices.filter { one == nil || thrown[$0].id == one }

@@ -32,6 +32,7 @@ System Settings → Privacy & Security → Open Anyway.
 - Game table with players, card states, counters, round, threat, enemies and objectives.
 - Campaigns: heroes, rewards, Empire and mission results kept between games, and each mission looked up in your own campaign guide.
 - 3D library for your own STL files: viewer, categories, filter by game box and the pieces of each set together.
+- Looping music and sounds for dice, hero damage, a wounded hero and a new round, from your own files; off by default.
 - Everything is stored locally; no network access.
 
 ## Your data
@@ -53,7 +54,7 @@ and can be moved as one *data folder*.
 Empty the Trash only after step 5. A data folder holds your own copies of protected material: do not share it.
 
 A data folder contains `library.json`, `catalog.json`, `cards/`, `pdf/`, `tiles/`, `tokens/`, `fonts/`,
-`backgrounds/`, `gallery/`, `components/`, `mats/`, `models/` and `dice.json`.
+`backgrounds/`, `gallery/`, `components/`, `mats/`, `models/`, `audio/` and `dice.json`.
 
 ### Before publishing changes
 
@@ -93,6 +94,10 @@ The gallery has its own `gallery` folder, and you choose what else it shows and 
 Putting an Aurebesh font (`AurebeshAF-Canon.otf`, by AurekFonts, CC0) in the library's `fonts` folder adds Aurebesh
 to the language picker; IADB does not include it.
 Pictures placed in the library's `backgrounds` folder can be used instead; IADB ships none.
+
+## Audio
+
+Put music in `audio/music` and sounds in `audio/effects` inside the library (MP3, M4A, WAV, AAC or AIFF), then turn them on and pick each sound in Settings → Audio. IADB ships no audio.
 
 ## Dice
 

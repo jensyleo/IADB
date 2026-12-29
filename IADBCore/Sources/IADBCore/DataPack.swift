@@ -23,7 +23,7 @@ import Foundation
 /// The player's data as one folder, laid out like the library itself. It is how a game is moved,
 /// kept aside or restored; the app never carries any of it.
 public enum DataPack {
-    public static let items = ["library.json", "catalog.json", "cards", "pdf", "tiles", "tokens", "components", "fonts", "backgrounds", "gallery", "mats", "models", "dice.json"]
+    public static let items = ["library.json", "catalog.json", "cards", "pdf", "tiles", "tokens", "components", "fonts", "backgrounds", "gallery", "mats", "models", "dice.json", "audio"]
 
     public enum Failure: Error, Equatable {
         case notADataFolder, destinationExists, insideLibrary
