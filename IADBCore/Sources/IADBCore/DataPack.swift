@@ -25,6 +25,41 @@ import Foundation
 public enum DataPack {
     public static let items = ["library.json", "catalog.json", "cards", "pdf", "tiles", "tokens", "components", "fonts", "backgrounds", "gallery", "mats", "models", "dice.json", "audio"]
 
+    /// The parts that can be left out of a backup. The indexes always travel: without them it is not one.
+    public enum Part: String, CaseIterable, Sendable {
+        case models, cards, documents, table, pictures, audio
+
+        public var items: [String] {
+            switch self {
+            case .models: ["models"]
+            case .cards: ["cards"]
+            case .documents: ["pdf"]
+            case .table: ["tiles", "tokens", "components", "mats"]
+            case .pictures: ["fonts", "backgrounds", "gallery"]
+            case .audio: ["audio"]
+            }
+        }
+    }
+
+    /// What a backup of these parts holds.
+    public static func items(of parts: Set<Part>) -> [String] {
+        let left = Set(Part.allCases.filter { !parts.contains($0) }.flatMap(\.items))
+        return items.filter { !left.contains($0) }
+    }
+
+    /// The size of each part, in bytes. Slow on a network disk, so call it away from the interface.
+    public static func sizes(in library: URL) -> [Part: Int64] {
+        var sizes: [Part: Int64] = [:]
+        for part in Part.allCases {
+            for item in part.items {
+                let url = library.appending(path: item)
+                let inner = (try? FileManager.default.subpathsOfDirectory(atPath: url.path)) ?? []
+                sizes[part, default: 0] += inner.reduce(0) { $0 + size(of: url.appending(path: $1)) }
+            }
+        }
+        return sizes
+    }
+
     public enum Failure: Error, Equatable {
         case notADataFolder, destinationExists, insideLibrary
     }
@@ -45,7 +80,9 @@ public enum DataPack {
 
     /// An earlier export, or an empty folder, is replaced: the old one is handed to `discard` once the new
     /// copy is complete. Any other folder is left alone.
-    public static func export(library: URL, to destination: URL, progress: ((_ done: Int64, _ total: Int64) -> Void)? = nil,
+    /// With only some parts, what the earlier backup holds of the other ones stays as it was.
+    public static func export(library: URL, to destination: URL, parts: Set<Part> = Set(Part.allCases),
+                              progress: ((_ done: Int64, _ total: Int64) -> Void)? = nil,
                               discard: (URL) throws -> Void) throws {
         let files = FileManager.default
         guard !isInside(destination, library) else { throw Failure.insideLibrary }
@@ -59,9 +96,19 @@ public enum DataPack {
         let fresh = destination.deletingLastPathComponent().appending(path: ".iadb-export-\(UUID())")
         try files.createDirectory(at: fresh, withIntermediateDirectories: true)
         do {
-            try copy(from: library, to: fresh, progress: progress)
-            if replacing { try discard(destination) }
-            try files.moveItem(at: fresh, to: destination)
+            let wanted = items(of: parts)
+            try copy(from: library, to: fresh, items: wanted, progress: progress)
+            if replacing, wanted.count < items.count {
+                for item in wanted where files.fileExists(atPath: fresh.appending(path: item).path) {
+                    let old = destination.appending(path: item)
+                    if files.fileExists(atPath: old.path) { try discard(old) }
+                    try files.moveItem(at: fresh.appending(path: item), to: old)
+                }
+                try files.removeItem(at: fresh)
+            } else {
+                if replacing { try discard(destination) }
+                try files.moveItem(at: fresh, to: destination)
+            }
         } catch {
             // Half a copy would look like a whole one. A network disk may need a second go to empty a folder.
             for _ in 1...3 where files.fileExists(atPath: fresh.path) { try? files.removeItem(at: fresh) }
@@ -86,7 +133,7 @@ public enum DataPack {
 
     /// Moves the current data into one folder beside the library and returns it, or nil if there was none.
     /// The caller decides what becomes of it.
-    public static func setAside(_ library: URL) throws -> URL? {
+    public static func setAside(_ library: URL, items: [String] = DataPack.items) throws -> URL? {
         let files = FileManager.default
         let present = items.filter { files.fileExists(atPath: library.appending(path: $0).path) }
         guard !present.isEmpty else { return nil }
@@ -108,7 +155,8 @@ public enum DataPack {
     }
 
     /// Copies file by file, so that a long copy can say how far it is, in bytes.
-    private static func copy(from source: URL, to destination: URL, progress: ((Int64, Int64) -> Void)? = nil) throws {
+    private static func copy(from source: URL, to destination: URL, items: [String] = DataPack.items,
+                             progress: ((Int64, Int64) -> Void)? = nil) throws {
         let files = FileManager.default
         var pending: [(path: String, size: Int64)] = []
         for item in items {

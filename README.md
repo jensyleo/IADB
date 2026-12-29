@@ -46,7 +46,7 @@ and can be moved as one *data folder*.
 ### Export, erase and load, step by step
 
 1. Open **Settings** (`⌘,`), choose the **Data** tab and note the number of cards and documents.
-2. Press **Export Data…** and pick a place outside the app and outside any Git repository. Wait for the confirmation.
+2. Press **Export Data…**, tick the parts to keep, press **Continue…** and pick a place outside the app and outside any Git repository. Wait for the confirmation.
 3. Press **Erase All Data…** and confirm. The data moves to the Trash and the app is left empty.
 4. Press **Load Data Folder…** and choose the folder from step 2.
 5. Check that the counts match step 1, then open the Game Table: the game in progress is back.

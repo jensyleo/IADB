@@ -540,7 +540,7 @@ struct AmbienceSettings: View {
                     Picker("Each picture stays", selection: $gallerySeconds) {
                         ForEach([5, 10, 20, 60], id: \.self) { Text("\($0) seconds").font(Theme.row).tag($0) }
                     }
-                    Text("The app brings no pictures. Yours stay on this Mac and travel with Export Data.")
+                    Text("The app brings no pictures. Yours stay in your data folder and travel with Export Data.")
                         .font(Theme.caption).foregroundStyle(.secondary)
                 }
             }

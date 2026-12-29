@@ -104,11 +104,13 @@ final class Store {
     @ObservationIgnored private var tokenImages: [String: NSImage] = [:]
     @ObservationIgnored private var storedDice: [UUID: CardDice]?
 
-    init(root: URL = Store.defaultRoot, external: Bool = Store.chosenRoot() != nil, defaults: UserDefaults = .standard) {
-        self.root = root
-        self.external = external
+    init(root: URL? = nil, external: Bool? = nil, defaults: UserDefaults = .standard) {
+        // A folder given by the caller is not the chosen one, whatever the preferences say.
+        let isExternal = external ?? (root == nil && Store.chosenRoot() != nil)
+        self.root = root ?? Store.defaultRoot
+        self.external = isExternal
         self.defaults = defaults
-        unavailable = external && !hasLibrary
+        unavailable = isExternal && !hasLibrary
         guard !unavailable else { return }
         createFolders()
         load()

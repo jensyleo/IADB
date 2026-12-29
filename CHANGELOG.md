@@ -6,6 +6,14 @@ All notable changes to **IADB**. Format based on
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-29
+
+### Added
+- Export Data lets you choose what goes into the backup, with the size of each part.
+
+### Changed
+- Loading a data folder only replaces what it holds.
+
 ## [1.3.0] - 2026-12-29
 
 ### Added

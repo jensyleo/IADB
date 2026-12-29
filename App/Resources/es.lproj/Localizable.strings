@@ -387,7 +387,7 @@
 "Export, Load and Erase Data" = "Exportar, cargar y purgar datos";
 "IADB ships empty. Your cards, documents, pictures, fonts and game live only on this Mac, and a data folder moves them as one." = "IADB viene vacía. Tus tarjetas, documentos, imágenes, fuentes y partida viven solo en este Mac, y una carpeta de datos los mueve juntos.";
 "1. Open Settings (⌘,) and choose the Data tab. Note how many cards and documents you have." = "1. Abre Ajustes (⌘,) y elige la pestaña Datos. Anota cuántas tarjetas y documentos tienes.";
-"2. Press Export Data, choose a place outside the app, and wait for the confirmation." = "2. Pulsa «Exportar datos», elige un lugar fuera de la app y espera la confirmación.";
+"2. Press Export Data, tick the parts to keep, choose a place outside the app, and wait for the confirmation." = "2. Pulsa Exportar datos, marca las partes que quieres guardar, elige un sitio fuera de la app y espera la confirmación.";
 "3. To start over, press Erase All Data and confirm. The data goes to the Trash and the app is left empty." = "3. Para empezar de cero, pulsa «Purgar todos los datos» y confirma. Los datos van a la Papelera y la app queda vacía.";
 "4. Press Load Data Folder and choose the folder you exported. Check that the counts match the ones you noted." = "4. Pulsa «Cargar carpeta de datos» y elige la carpeta que exportaste. Comprueba que las cantidades coincidan con las que anotaste.";
 "Never publish or share a data folder: it holds your own copies of protected material." = "Nunca publiques ni compartas una carpeta de datos: contiene tus copias de material protegido.";
@@ -402,7 +402,7 @@
 "Pictures from the backgrounds folder" = "Imágenes de la carpeta de fondos";
 "Each picture stays" = "Cada imagen dura";
 "%lld seconds" = "%lld segundos";
-"The app brings no pictures. Yours stay on this Mac and travel with Export Data." = "La app no trae imágenes. Las tuyas se quedan en este Mac y se incluyen en «Exportar datos».";
+"The app brings no pictures. Yours stay in your data folder and travel with Export Data." = "La app no trae imágenes. Las tuyas se quedan en tu carpeta de datos y se incluyen en «Exportar datos».";
 "New game" = "Partida nueva";
 "Round %lld" = "Ronda %lld";
 "Threat: %lld" = "Amenaza: %lld";
@@ -931,3 +931,9 @@
 "Wounded Hero" = "Héroe herido";
 "Dice sounds (CC0)" = "Sonidos de dados (CC0)";
 "Hero Damage" = "Daño de héroe";
+"What to back up" = "Qué copiar";
+"Tiles, tokens and components" = "Losetas, fichas y componentes";
+"Fonts, backgrounds and gallery" = "Fuentes, fondos y galería";
+"Continue…" = "Continuar…";
+"The list of your cards and documents and the game in progress are always included. What you leave out stays as it was in an earlier backup." = "La lista de tus cartas y documentos y la partida en curso se incluyen siempre. Lo que dejes fuera se queda como estaba en una copia anterior.";
+"What that folder holds replaces yours, which is moved to the Trash. What it does not hold stays." = "Lo que tenga esa carpeta reemplaza lo tuyo, que va a la Papelera. Lo que no tenga se conserva.";

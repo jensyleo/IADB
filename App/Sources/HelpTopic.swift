@@ -77,7 +77,7 @@ enum HelpLibrary {
         HelpTopic(id: "transfer", title: String(localized: "Export, Load and Erase Data"), symbol: "externaldrive", paragraphs: [
             String(localized: "IADB ships empty. Your cards, documents, pictures, fonts and game live only on this Mac, and a data folder moves them as one."),
             String(localized: "1. Open Settings (⌘,) and choose the Data tab. Note how many cards and documents you have."),
-            String(localized: "2. Press Export Data, choose a place outside the app, and wait for the confirmation."),
+            String(localized: "2. Press Export Data, tick the parts to keep, choose a place outside the app, and wait for the confirmation."),
             String(localized: "3. To start over, press Erase All Data and confirm. The data goes to the Trash and the app is left empty."),
             String(localized: "4. Press Load Data Folder and choose the folder you exported. Check that the counts match the ones you noted."),
             String(localized: "Never publish or share a data folder: it holds your own copies of protected material.")]),

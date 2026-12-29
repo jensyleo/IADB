@@ -23,19 +23,20 @@ import IADBCore
 import SwiftUI
 
 extension Store {
-    func exportData(to destination: URL,
+    func exportData(to destination: URL, parts: Set<DataPack.Part> = Set(DataPack.Part.allCases),
                     discard: @escaping @Sendable (URL) throws -> Void = { try Store.moveToTrash($0) }) async throws {
-        try await copyData(to: destination, discard: discard)
+        try await copyData(to: destination, parts: parts, discard: discard)
     }
 
     /// One copy at a time: a second one to the same place would only get in the way of the first.
-    private func copyData(to destination: URL, discard: @escaping @Sendable (URL) throws -> Void) async throws {
+    private func copyData(to destination: URL, parts: Set<DataPack.Part> = Set(DataPack.Part.allCases),
+                          discard: @escaping @Sendable (URL) throws -> Void) async throws {
         guard copying == nil else { throw CancellationError() }
         copying = (0, 0)
         defer { copying = nil; copyTask = nil; cancellingCopy = false }
         let library = root
         let task = Task.detached {
-            try DataPack.export(library: library, to: destination, progress: { done, total in
+            try DataPack.export(library: library, to: destination, parts: parts, progress: { done, total in
                 Task { @MainActor in
                     // Late reports, after the copy ended or out of order, are ignored.
                     if let current = self.copying, done >= current.done { self.copying = (done, total) }
@@ -67,7 +68,8 @@ extension Store {
     func loadData(from pack: URL, discard: (URL) throws -> Void = Store.moveToTrash) async throws {
         let library = root
         let staged = try await Task.detached { try DataPack.stage(pack, in: library) }.value
-        let old = try DataPack.setAside(library)
+        let carried = DataPack.items.filter { FileManager.default.fileExists(atPath: staged.appending(path: $0).path) }
+        let old = try DataPack.setAside(library, items: carried)
         try DataPack.install(staged, into: library)
         reload()
         if let old { try discard(old) }
@@ -92,6 +94,7 @@ struct DataSettings: View {
     @State private var unread = 0
     @State private var incoming: URL?
     @State private var leftover: URL?
+    @State private var choosingParts = false
 
     var body: some View {
         Form {
@@ -119,7 +122,7 @@ struct DataSettings: View {
             }
             .disabled(busy || store.copying != nil)
             Section {
-                Button("Export Data…", action: export)
+                Button("Export Data…") { choosingParts = true }
                 Button("Load Data Folder…", action: choose)
                 Button("Erase All Data…", role: .destructive) { erasing = true }
                 Text("A data folder holds your cards, documents, pictures, fonts and the game in progress. IADB ships without any of it.")
@@ -144,6 +147,7 @@ struct DataSettings: View {
             if busy && store.copying == nil { ProgressView() }
         }
         .formStyle(.grouped)
+        .sheet(isPresented: $choosingParts) { BackupParts(library: store.root, export: export) }
         // An alert cannot be missed; a line under the buttons fell below the window.
         .alert(outcome ?? "", isPresented: Binding(get: { outcome != nil }, set: { if !$0 { outcome = nil } })) {
             Button("OK") {}
@@ -171,7 +175,7 @@ struct DataSettings: View {
                             presenting: incoming) { folder in
             Button("Load and Replace", role: .destructive) { load(folder) }
         } message: { _ in
-            Text("The data you have now is moved to the Trash.")
+            Text("What that folder holds replaces yours, which is moved to the Trash. What it does not hold stays.")
         }
     }
 
@@ -191,12 +195,12 @@ struct DataSettings: View {
         }
     }
 
-    private func export() {
+    private func export(_ parts: Set<DataPack.Part>) {
         let panel = NSSavePanel()
         panel.nameFieldStringValue = "IADB-Data"
         panel.message = String(localized: "Keep this folder private: it holds your own copies of the game.")
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        run(String(localized: "Data exported to \(url.path).")) { try await store.exportData(to: url) }
+        run(String(localized: "Data exported to \(url.path).")) { try await store.exportData(to: url, parts: parts) }
     }
 
     private func choose() {
@@ -231,6 +235,58 @@ struct DataSettings: View {
                 outcome = error.localizedDescription
             }
             busy = false
+        }
+    }
+}
+
+/// What goes into a backup. The library and the game in progress always do.
+private struct BackupParts: View {
+    let library: URL
+    let export: (Set<DataPack.Part>) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var parts = Set(DataPack.Part.allCases)
+    @State private var sizes: [DataPack.Part: Int64]?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Form {
+                Section("What to back up") {
+                    ForEach(DataPack.Part.allCases, id: \.self) { part in
+                        Toggle(isOn: Binding(get: { parts.contains(part) },
+                                             set: { if $0 { parts.insert(part) } else { parts.remove(part) } })) {
+                            LabeledContent {
+                                if let sizes { Text(sizes[part, default: 0].formatted(.byteCount(style: .file))) }
+                                else { ProgressView().controlSize(.small) }
+                            } label: { Text(title(part)) }
+                        }
+                    }
+                    Text("The list of your cards and documents and the game in progress are always included. What you leave out stays as it was in an earlier backup.")
+                        .font(Theme.caption).foregroundStyle(.secondary)
+                }
+            }
+            .formStyle(.grouped)
+            HStack {
+                Spacer()
+                Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Continue…") { dismiss(); export(parts) }.keyboardShortcut(.defaultAction)
+            }
+            .padding()
+        }
+        .frame(width: 460, height: 430)
+        .task {
+            let library = library
+            sizes = await Task.detached { DataPack.sizes(in: library) }.value
+        }
+    }
+
+    private func title(_ part: DataPack.Part) -> LocalizedStringKey {
+        switch part {
+        case .models: "3D Library"
+        case .cards: "Cards"
+        case .documents: "Documents"
+        case .table: "Tiles, tokens and components"
+        case .pictures: "Fonts, backgrounds and gallery"
+        case .audio: "Audio"
         }
     }
 }

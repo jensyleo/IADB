@@ -56,6 +56,26 @@ struct StoreTests {
         #expect(FileManager.default.fileExists(atPath: store.pdfURL(before.documents[0]).path))
     }
 
+    @Test func aPartialBackupLeavesTheRestAlone() async throws {
+        let store = Store(root: root.appending(path: "library"))
+        store.importPDF(at: try samplePDF())
+        let model = store.root.appending(path: "models/figure.stl")
+        try FileManager.default.createDirectory(at: model.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("old".utf8).write(to: model)
+        let pack = root.appending(path: "pack")
+        let remove: @Sendable (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }
+
+        try await store.exportData(to: pack, parts: [.documents], discard: remove)
+        #expect(!FileManager.default.fileExists(atPath: pack.appending(path: "models").path))
+        try await store.loadData(from: pack, discard: remove)
+        #expect(FileManager.default.fileExists(atPath: model.path))
+
+        try await store.exportData(to: pack, discard: remove)
+        try Data("new".utf8).write(to: model)
+        try await store.exportData(to: pack, parts: [.documents], discard: remove)
+        #expect(try Data(contentsOf: pack.appending(path: "models/figure.stl")) == Data("old".utf8))
+    }
+
     @Test func replacesAnEarlierExportButNoOtherFolder() async throws {
         let store = Store(root: root.appending(path: "library"))
         store.importPDF(at: try samplePDF())
