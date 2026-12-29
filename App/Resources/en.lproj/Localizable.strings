@@ -1,1 +1,17 @@
 "Damage (dice)" = "Damage";
+"Learn to Play" = "Learn to Play";
+"Rulebook" = "Rulebook";
+"Rules Sheet" = "Rules Sheet";
+"In Spanish" = "In Spanish";
+"In English" = "In English";
+"Copying data: %@ of %@" = "Copying data: %@ of %@";
+"Keep IADB open until the copy ends. You can close this window." = "Keep IADB open until the copy ends. You can close this window.";
+"Cancel Copy" = "Cancel Copy";
+"Cancelling…" = "Cancelling…";
+"The copy was cancelled. Nothing changed." = "The copy was cancelled. Nothing changed.";
+"Finish" = "Finish";
+"Painted" = "Painted";
+"Unpainted" = "Unpainted";
+"Painted figures of the Tabletop Simulator mod" = "Painted figures of the Tabletop Simulator mod";
+"Painted figures and tokens of the Tabletop Simulator mod" = "Painted figures and tokens of the Tabletop Simulator mod";
+"Add the STL or OBJ files of your miniatures. They stay in your data folder." = "Add the STL or OBJ files of your miniatures. They stay in your data folder.";

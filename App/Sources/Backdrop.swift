@@ -46,6 +46,15 @@ enum Backdrop: String, CaseIterable {
         }
     }
 
+    /// The name a picture is listed by: its file name, with the kind at its start in the app's language.
+    static func label(_ file: String) -> LocalizedStringKey {
+        let name = (file as NSString).deletingPathExtension
+        if name.hasPrefix("Map - ") { return "Map: \(String(name.dropFirst(6)))" }
+        if name.hasPrefix("Box - ") { return "Box: \(String(name.dropFirst(6)))" }
+        if name.hasPrefix("Cover - ") { return "Cover: \(String(name.dropFirst(8)))" }
+        return "\(name)"
+    }
+
     static func folder(in library: URL) -> URL { library.appending(path: "backgrounds") }
 
     static func galleryFolder(in library: URL) -> URL { library.appending(path: "gallery") }
@@ -541,7 +550,7 @@ struct AmbienceSettings: View {
                         .foregroundStyle(.secondary)
                 } else {
                     Picker("Picture", selection: $pictureName) {
-                        ForEach(pictures, id: \.self) { Text(verbatim: ($0 as NSString).deletingPathExtension).font(Theme.row).tag($0) }
+                        ForEach(pictures, id: \.self) { Text(Backdrop.label($0)).font(Theme.row).tag($0) }
                     }
                 }
                 HStack {

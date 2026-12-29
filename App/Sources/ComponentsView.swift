@@ -61,13 +61,17 @@ struct ComponentsView: View {
     }
 
     private struct Piece: Identifiable {
-        let id: String
+        var id: String { key }
+        let item: String
         let kind: Kind
         var count: Int?
         var note: String.LocalizationValue?
         /// The box whose picture stands for the piece.
         let box: String
         var names: String?
+        /// The document a guide opens: its Spanish and its English file, when the library has them.
+        var guide: (es: String?, en: String?)?
+        var key: String { "\(box)/\(item)" }
     }
 
     private static let kinds: [String: Kind] = [
@@ -115,6 +119,9 @@ struct ComponentsView: View {
         "formcards": Kind(group: .cards, name: "Form Cards", use: nil),
         "epilogue": Kind(group: .cards, name: "Epilogue Cards", use: nil),
         "reference": Kind(group: .cards, name: "Reference Cards", use: nil),
+        "learn": Kind(group: .books, name: "Learn to Play", use: nil),
+        "rulebook": Kind(group: .books, name: "Rulebook", use: nil),
+        "rulesheet": Kind(group: .books, name: "Rules Sheet", use: nil),
         "rules": Kind(group: .books, name: "Rules Reference Guide", use: nil),
         "campaign": Kind(group: .books, name: "Campaign Guide", use: nil),
         "skirmishguide": Kind(group: .books, name: "Skirmish Guide", use: nil),
@@ -132,8 +139,7 @@ struct ComponentsView: View {
             ("allies", 12, nil), ("heroes", 6, nil), ("deployment", 39, nil), ("story", 10, nil),
             ("side", 14, nil), ("skirmish", 2, nil), ("agenda", 18, nil), ("heroclass", 54, nil),
             ("impclass", 27, nil), ("item", 36, nil), ("supply", 12, nil), ("reward", 18, nil),
-            ("command", 42, nil), ("condcards", 12, nil), ("reference", 5, nil), ("rules", 1, nil),
-            ("campaign", 1, nil), ("skirmishguide", 1, nil),
+            ("command", 42, nil), ("condcards", 12, nil), ("reference", 5, nil),
         ]),
         Box(code: "SWI10", product: "Twin Shadows", rulebook: "imperial_assault_twin_shadows_rulebook.pdf", spanishRulebook: "ffswi10d01_sombrasgemelas_reglas.pdf", items: [
             ("figures", 10, nil), ("tiles", 12, nil), ("mapsheet", 1, nil), ("device", 8, nil),
@@ -320,6 +326,26 @@ struct ComponentsView: View {
     ]
 
     private static let catalog = boxes + packs
+
+    /// The guides of each big box. A figure pack only has its rules sheet.
+    private static let guides: [String: [(item: String, es: String?, en: String?)]] = [
+        "SWI01": [("learn", "swi01_aprende_a_jugar_es_print.pdf", "swi01_learn_to_play_v17.pdf"),
+                  ("rules", "swi01_guia_referencia_es_print.pdf", "swi01_rules_reference.pdf"),
+                  ("campaign", "SWI01ES_Campaign-Guide_ES_RED.pdf", "Imperial Assault- Guia de campaña    INGLES.pdf"),
+                  ("skirmishguide", nil, "swi01_skirmish_guide_v6.pdf")],
+        "SWI10": [("rulebook", "ffswi10d01_sombrasgemelas_reglas.pdf", "imperial_assault_twin_shadows_rulebook.pdf"),
+                  ("campaign", "Sombras Gemelas escaneado con misiones.pdf", nil)],
+        "SWI19": [("rulebook", "ffswi19d01_regresohoth_reglas.pdf", "return_to_hoth_rules.pdf"),
+                  ("campaign", "Reglamento Regreso a Hoth completo.pdf", nil)],
+        "SWI24": [("rulebook", "ffswi24d01_gambitobespin_reglas.pdf", "swi24_rulebook.pdf"),
+                  ("campaign", "Reglamento gambito bespin completo.pdf", nil)],
+        "SWI32": [("rulebook", "ffswi32d01_reinojabba_reglas.pdf", "jabbas_realm_rulebook.pdf"),
+                  ("campaign", "Misiones Campaña - El Reino de Jabba.pdf", nil)],
+        "SWI46": [("rulebook", "ffswi46d01_corazonimperio_reglas.pdf", "swi46_rulebook_nomissions.pdf"),
+                  ("campaign", "Corazon del Imperio_reglamento.pdf", nil)],
+        "SWI54": [("rulebook", "swi54_tiranos_de_lothal_reglamento.pdf", "swi54_rulebook_webcompressed.pdf"),
+                  ("campaign", "reglamento tiranos de lothal.pdf", nil)],
+    ]
     private static let everything = "all"
     /// Pieces with printed text, whose picture has a language.
     private static let lettered: Set<String> = Set(order.filter { kinds[$0]?.group == .cards || kinds[$0]?.group == .books } + ["mapsheet"])
@@ -346,13 +372,31 @@ struct ComponentsView: View {
                     piece.names = nil
                     found[item.id] = piece
                 } else {
-                    found[item.id] = Piece(id: item.id, kind: kind, count: item.count.map { $0 * copies },
+                    found[item.id] = Piece(item: item.id, kind: kind, count: item.count.map { $0 * copies },
                                            note: copies > 1 ? nil : item.note, box: box.code,
                                            names: item.id == "command" ? box.cards : nil)
                 }
             }
         }
-        return Self.order.compactMap { found[$0] }
+        // Guides are different documents in every box, so they are never added up.
+        let books = boxes.flatMap { box -> [Piece] in
+            let list = Self.guides[box.code] ?? (box.rulebook.isEmpty ? [] : [("rulesheet", nil, box.rulebook)])
+            return list.compactMap { guide in
+                guard let kind = Self.kinds[guide.item] else { return nil }
+                return Piece(item: guide.item, kind: kind, box: box.code, guide: (guide.es, guide.en))
+            }
+        }
+        return Self.order.compactMap { found[$0] } + books
+    }
+
+    /// The document of a guide in the language of the interface, or in the other one if that is all there is.
+    private func document(of piece: Piece) -> (record: PDFRecord, spanish: Bool)? {
+        guard let guide = piece.guide else { return nil }
+        let choices = [(guide.es, true), (guide.en, false)]
+        for (name, isSpanish) in spanish ? choices : choices.reversed() {
+            if let name, let record = store.db.documents.first(where: { $0.name == name }) { return (record, isSpanish) }
+        }
+        return nil
     }
 
     var body: some View {
@@ -424,23 +468,23 @@ struct ComponentsView: View {
 
     /// The picture in the language of the interface, and whether it had to be the English one.
     private func picture(_ piece: Piece) -> (image: NSImage, english: Bool)? {
-        if spanish, let image = store.component("\(piece.box)/es/\(piece.id)") { return (image, false) }
-        guard let image = store.component("\(piece.box)/\(piece.id)") else { return nil }
-        return (image, spanish && Self.lettered.contains(piece.id))
+        if spanish, let image = store.component("\(piece.box)/es/\(piece.item)") { return (image, false) }
+        guard let image = store.component("\(piece.box)/\(piece.item)") else { return nil }
+        return (image, spanish && Self.lettered.contains(piece.item))
     }
 
-    /// The pictures are cut from the rulebooks, so they sit on a sheet of the same paper.
-    private func paper(_ image: NSImage) -> some View {
-        Image(nsImage: image).resizable().interpolation(.high).scaledToFit().padding(8)
+    /// The pictures have no paper behind them, so they sit straight on the dark panel.
+    private func artwork(_ image: NSImage) -> some View {
+        Image(nsImage: image).resizable().interpolation(.high).scaledToFit().padding(6)
             .frame(maxWidth: .infinity)
-            .background(Color(red: 0.90, green: 0.89, blue: 0.86), in: .rect(cornerRadius: 6))
     }
 
     private func cell(_ piece: Piece) -> some View {
-        Button { enlarged = piece } label: {
+        let document = document(of: piece)
+        return Button { if let document { reading = document.record } else { enlarged = piece } } label: {
             VStack(alignment: .leading, spacing: 6) {
                 if let picture = picture(piece) {
-                    paper(picture.image).frame(height: 150).accessibilityHidden(true)
+                    artwork(picture.image).frame(height: 150).accessibilityHidden(true)
                 }
                 HStack(alignment: .firstTextBaseline) {
                     Text(String(localized: piece.kind.name)).font(Theme.display(15))
@@ -449,7 +493,14 @@ struct ComponentsView: View {
                         Text(verbatim: "× \(count)").font(Theme.display(17)).foregroundStyle(Theme.accent)
                     }
                 }
-                if picture(piece)?.english == true {
+                if piece.guide != nil, chosen == Self.everything, let box = Self.catalog.first(where: { $0.code == piece.box }) {
+                    Text(term(box.product)).font(Theme.caption).foregroundStyle(.secondary)
+                }
+                if let document {
+                    if document.spanish != spanish {
+                        Text(document.spanish ? "In Spanish" : "In English").font(Theme.caption).foregroundStyle(.secondary)
+                    }
+                } else if picture(piece)?.english == true {
                     Text("Picture in English").font(Theme.caption).foregroundStyle(.secondary)
                 }
             }
@@ -465,7 +516,7 @@ struct ComponentsView: View {
     private func use(of piece: Piece) -> String? {
         let lines = [piece.note, piece.kind.use].compactMap { $0 }.map { String(localized: $0) } + [piece.names].compactMap { $0 }
         // What one box holds says nothing about the total of several.
-        let shown = chosen == Self.everything ? lines.filter { _ in piece.id != "dice" } : lines
+        let shown = chosen == Self.everything ? lines.filter { _ in piece.item != "dice" } : lines
         return shown.isEmpty ? nil : shown.joined(separator: " ")
     }
 
@@ -473,7 +524,7 @@ struct ComponentsView: View {
         VStack(spacing: 12) {
             Text(String(localized: piece.kind.name)).starTitle(21)
             if let picture = picture(piece) {
-                paper(picture.image).frame(maxHeight: .infinity)
+                artwork(picture.image).frame(maxHeight: .infinity)
             }
             if let count = piece.count { Text(verbatim: "× \(count)").font(Theme.display(19)).foregroundStyle(Theme.accent) }
             if let use = use(of: piece) {

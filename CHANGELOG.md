@@ -4,6 +4,22 @@ All notable changes to **IADB**. Format based on
 [Keep a Changelog](https://keepachangelog.com/); this project follows
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [1.2.0] - 2026-12-29
+
+### Added
+- Go menu: Campaign, 3D Library, Dice, Components and Resources.
+- 3D Library: painted figures (OBJ models with their picture), marked in the list and filtered by finish.
+- 3D Library: add your STL or OBJ files, sorted into miniatures, vehicles, scenery and others, and turn, zoom and move them on screen.
+- 3D Library: filter by category (now with parts and bases) and by game box, with the pieces of each set grouped together.
+- Settings → Data → Data Location: keep the data on another disk or a NAS, with the progress of the copy and a button to cancel it. If it cannot be reached, IADB says so and writes nothing.
+- Components: pictures without a paper panel behind them, and the guides of every box and figure pack, which open from there.
+- Background pictures use English file names ("Map - …", "Box - …", "Cover - …"), shown in the app's language.
+
+### Fixed
+- macOS Game Mode no longer turns on, with its notice, when IADB is in full screen.
+
 ## [1.1.0] - 2026-12-25
 
 ### Added

@@ -248,6 +248,12 @@ struct PanelCommands: Commands {
                     // ⌘1 to ⌘9, and ⌘0 for the tenth.
                     .keyboardShortcut(KeyEquivalent(Character("\((index + 1) % 10)")))
             }
+            Divider()
+            ForEach(Array(RootView.Section.others.enumerated()), id: \.offset) { index, section in
+                Button(section.title) {
+                    NotificationCenter.default.post(name: .goToSection, object: RootView.Section.numbered.count + index)
+                }
+            }
         }
         CommandMenu("Game") {
             Button("Find Card…") { NotificationCenter.default.post(name: .findCard, object: nil) }.keyboardShortcut("f")

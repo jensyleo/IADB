@@ -186,7 +186,7 @@ struct CollectionView: View {
     private func loadArt() {
         let covers = ProductArt.covers(in: store.db.cards)
         let backgrounds = Backdrop.folder(in: store.root)
-        let mats = Backdrop.images(in: backgrounds).filter { $0.hasPrefix("Mapa - ") }
+        let mats = Backdrop.images(in: backgrounds).filter { $0.hasPrefix("Map - ") }
         var found: [String: NSImage] = [:]
         for product in store.catalog.products {
             let key = ImageMatcher.key(product.name)
@@ -196,7 +196,7 @@ struct CollectionView: View {
                 image = store.component("\(folder)/figures")
             }
             if image == nil, product.type == "Skirmish Map Mat",
-               let mat = mats.first(where: { ImageMatcher.key(String($0.dropFirst(7).prefix { $0 != "." })).hasPrefix(key) }) {
+               let mat = mats.first(where: { ImageMatcher.key(String($0.dropFirst(6).prefix { $0 != "." })).hasPrefix(key) }) {
                 image = NSImage(contentsOf: backgrounds.appending(path: mat))
             }
             found[product.id] = image
@@ -227,6 +227,10 @@ struct WebSource: Identifiable {
                   gave: "Index of community resources, shared in its Telegram group"),
         WebSource(name: "Steam: Legends of the Alliance", address: "https://store.steampowered.com/app/703980/",
                   gave: "Cover of the companion app"),
+        WebSource(name: "Steam Workshop: Imperial Assault Skirmish", address: "https://steamcommunity.com/sharedfiles/filedetails/?id=2058709108",
+                  gave: "Painted figures of the Tabletop Simulator mod"),
+        WebSource(name: "Steam Workshop: Imperial Assault Campaign", address: "https://steamcommunity.com/sharedfiles/filedetails/?id=2031812602",
+                  gave: "Painted figures and tokens of the Tabletop Simulator mod"),
         WebSource(name: "GlowPuff/ImperialCommander2", address: "https://github.com/GlowPuff/ImperialCommander2",
                   gave: "Mission, reward and item texts, also in Spanish"),
         WebSource(name: "skirmishgames/Star-Wars-Imperial-Assault", address: "https://github.com/skirmishgames/Star-Wars-Imperial-Assault",

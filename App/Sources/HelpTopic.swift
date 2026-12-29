@@ -84,7 +84,7 @@ enum HelpLibrary {
         HelpTopic(id: "sources", title: String(localized: "Sources"), symbol: "link", paragraphs: [
             String(localized: "The websites the content gathered for IADB comes from. The art and texts of the game belong to their owners.")]),
         HelpTopic(id: "data", title: String(localized: "Your Files and Privacy"), symbol: "lock.shield", paragraphs: [
-            String(localized: "Everything stays in your Application Support folder. IADB does not use the network."),
+            String(localized: "Your data stays in Application Support, or in the folder you choose in Settings, which can be on a NAS. IADB sends nothing over the network."),
             String(localized: "You are responsible for having the right to use the documents you import.")])
     ]
 }

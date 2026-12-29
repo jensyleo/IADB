@@ -58,6 +58,16 @@ final class Store {
     var errorMessage: String?
     /// Progress while the text of the cards is being read; nil when it is not.
     private(set) var reading: (done: Int, total: Int)?
+    /// How far a copy of the data is, in bytes. Kept here so that it outlives the settings window.
+    var copying: (done: Int64, total: Int64)?
+    @ObservationIgnored var copyTask: Task<Void, any Error>?
+    var cancellingCopy = false
+
+    func cancelCopy() {
+        guard let copyTask else { return }
+        cancellingCopy = true
+        copyTask.cancel()
+    }
     @ObservationIgnored private var readingTask: Task<Void, Never>?
     /// Progress or result of the last image import.
     private(set) var importStatus: String?
@@ -73,7 +83,13 @@ final class Store {
         return index
     }
 
-    let root: URL
+    private(set) var root: URL
+    /// The chosen data folder cannot be reached, a NAS that is not mounted for instance. Nothing is
+    /// written until it can, so that an empty library never takes the place of the real one.
+    private(set) var unavailable = false
+    /// Whether `root` is a folder the player chose.
+    private(set) var external: Bool
+    @ObservationIgnored let defaults: UserDefaults
     /// Goes up when all the data is replaced, so that views drop what they had cached.
     private(set) var dataVersion = 0
     /// A cache filled while views draw, so it must not be observed.
@@ -88,16 +104,32 @@ final class Store {
     @ObservationIgnored private var tokenImages: [String: NSImage] = [:]
     @ObservationIgnored private var storedDice: [UUID: CardDice]?
 
-    init(root: URL = Store.defaultRoot) {
+    init(root: URL = Store.defaultRoot, external: Bool = Store.chosenRoot() != nil, defaults: UserDefaults = .standard) {
         self.root = root
+        self.external = external
+        self.defaults = defaults
+        unavailable = external && !hasLibrary
+        guard !unavailable else { return }
         createFolders()
         load()
         loadCatalog()
     }
 
+    private var hasLibrary: Bool { FileManager.default.fileExists(atPath: indexURL.path) }
+
+    /// Reads and writes another folder from now on; nil goes back to the one in Application Support.
+    func use(_ folder: URL?) {
+        if let folder { defaults.set(folder.path, forKey: Store.locationKey) } else { defaults.removeObject(forKey: Store.locationKey) }
+        external = folder != nil
+        root = folder ?? Store.localRoot
+        reload()
+    }
+
     /// Starts over from whatever is on disk now.
     func reload() {
         stopReading()
+        unavailable = external && !hasLibrary
+        guard !unavailable else { return }
         createFolders()
         images.removeAllObjects()
         tokenImages = [:]
@@ -128,7 +160,14 @@ final class Store {
         #if DEBUG
         if let path = UserDefaults.standard.string(forKey: "LibraryPath") { return URL(filePath: path) }
         #endif
-        return URL.applicationSupportDirectory.appending(path: "IADB")
+        return chosenRoot() ?? localRoot
+    }
+
+    static let locationKey = "DataLocation"
+    static var localRoot: URL { URL.applicationSupportDirectory.appending(path: "IADB") }
+
+    static func chosenRoot(_ defaults: UserDefaults = .standard) -> URL? {
+        defaults.string(forKey: locationKey).map { URL(filePath: $0, directoryHint: .isDirectory) }
     }
 
     private var indexURL: URL { root.appending(path: "library.json") }
@@ -148,6 +187,7 @@ final class Store {
     }
 
     private func save() {
+        guard !unavailable else { return }
         do {
             try JSONEncoder().encode(db).write(to: indexURL, options: .atomic)
         } catch {

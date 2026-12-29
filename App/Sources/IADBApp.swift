@@ -33,7 +33,9 @@ struct IADBApp: App {
 
     var body: some Scene {
         Window("IADB", id: "main") {
-            RootView()
+            Group {
+                if store.unavailable { UnavailableData() } else { RootView() }
+            }
                 .environment(store)
                 .environment(\.font, Theme.body)
                 .preferredColorScheme(.dark)
@@ -51,6 +53,7 @@ struct IADBApp: App {
             CommandGroup(after: .newItem) {
                 Button("Import Files…") { chooseFiles(into: store) }
                     .keyboardShortcut("i")
+                    .disabled(store.unavailable)
             }
             CommandGroup(replacing: .help) {
                 HelpMenuButton()
@@ -81,6 +84,37 @@ private struct HelpMenuButton: View {
     }
 }
 
+/// Shown instead of the app while the chosen data folder cannot be reached.
+private struct UnavailableData: View {
+    @Environment(Store.self) private var store
+
+    var body: some View {
+        VStack(spacing: 12) {
+            EmptyNotice(title: "Data Folder Not Available", symbol: "externaldrive.badge.xmark",
+                        detail: "Connect the disk or NAS that holds your data, then try again.")
+                .fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: store.root.path(percentEncoded: false)).font(Theme.caption).foregroundStyle(.secondary)
+            HStack {
+                Button("Try Again") { store.reload() }.keyboardShortcut(.defaultAction)
+                Button("Choose Folder…", action: choose)
+                Button("Use This Mac") { store.use(nil) }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Theme.background)
+    }
+
+    private func choose() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.message = String(localized: "Choose the folder that holds your data.")
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let folder = DataPack.home(in: url)
+        if (try? DataPack.check(folder)) != nil { store.use(folder) }
+    }
+}
+
 /// One panel for everything the app can read: files or whole folders.
 @MainActor
 func chooseFiles(into store: Store) {
@@ -97,7 +131,7 @@ func chooseFiles(into store: Store) {
 
 struct RootView: View {
     enum Section: Hashable {
-        case table, campaign, rules, manuals, library, heroes, figures, tiles, markers, dice, components, collection, documents, resources, favorites
+        case table, campaign, rules, manuals, library, heroes, figures, models, tiles, markers, dice, components, collection, documents, resources, favorites
         case shelf(UUID)
 
         var title: LocalizedStringKey {
@@ -110,6 +144,7 @@ struct RootView: View {
             case .documents: "All Documents"
             case .heroes: "Heroes"
             case .figures: "Figures"
+            case .models: "3D Library"
             case .tiles: "Tiles and Maps"
             case .markers: "Tokens and Conditions"
             case .dice: "Dice"
@@ -122,6 +157,8 @@ struct RootView: View {
 
         /// The sections the Go menu reaches, in the order of the sidebar.
         static var numbered: [Section] { [.table, .rules, .manuals, .library, .heroes, .figures, .tiles, .markers, .collection, .documents] }
+        /// The rest of them, listed after those without a shortcut.
+        static var others: [Section] { [.campaign, .models, .dice, .components, .resources] }
 
         var icon: String {
             switch self {
@@ -133,6 +170,7 @@ struct RootView: View {
             case .documents: "doc.richtext"
             case .heroes: "person.2"
             case .figures: "figure.stand"
+            case .models: "cube"
             case .tiles: "map"
             case .markers: "hexagon"
             case .dice: "die.face.5"
@@ -148,7 +186,7 @@ struct RootView: View {
     private static let groups: [(title: LocalizedStringKey, id: String, sections: [Section])] = [
         ("Play", "play", [.table, .campaign]),
         ("Rules", "rules", [.rules, .manuals]),
-        ("Collection", "collection", [.library, .heroes, .figures, .tiles, .markers, .dice, .components, .collection]),
+        ("Collection", "collection", [.library, .heroes, .figures, .models, .tiles, .markers, .dice, .components, .collection]),
         ("Manage", "manage", [.documents, .resources]),
     ]
 
@@ -219,6 +257,7 @@ struct RootView: View {
                 case .library: LibraryView()
                 case .heroes: HeroesView()
                 case .figures: FiguresView()
+                case .models: ModelsView()
                 case .tiles: TilesView()
                 case .markers: MarkersView()
                 case .dice: DiceView()
@@ -240,7 +279,7 @@ struct RootView: View {
             .id(store.dataVersion)
         }
         .onReceive(NotificationCenter.default.publisher(for: .goToSection)) { note in
-            if let index = note.object as? Int { section = Section.numbered[index] }
+            if let index = note.object as? Int { section = (Section.numbered + Section.others)[index] }
         }
         .onReceive(NotificationCenter.default.publisher(for: .showSettings)) { _ in showingSettings = true }
         .sheet(isPresented: $showingSettings) { SettingsView().environment(store) }

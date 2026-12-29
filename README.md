@@ -31,13 +31,16 @@ System Settings → Privacy & Security → Open Anyway.
 - Catalog of components, products and links, imported from your own JSON files (the app ships none).
 - Game table with players, card states, counters, round, threat, enemies and objectives.
 - Campaigns: heroes, rewards, Empire and mission results kept between games, and each mission looked up in your own campaign guide.
+- 3D library for your own STL files: viewer, categories, filter by game box and the pieces of each set together.
 - Everything is stored locally; no network access.
 
 ## Your data
 
 IADB is published **empty**: the repository and the releases hold the program only. Cards, rulebooks, PDFs, maps,
-box art and fan fonts are never part of them. Everything you add stays in `~/Library/Application Support/IADB`
+box art and fan fonts are never part of them. Everything you add stays in `~/Library/Application Support/IADB`, or in the folder or NAS you pick under Settings → Data,
 and can be moved as one *data folder*.
+
+**Change Location…** copies the data to the chosen disk or NAS, shows how far the copy is and can cancel it. A large library takes hours over Wi-Fi; keep IADB open until it ends. If the location cannot be reached, IADB says so and writes nothing.
 
 ### Export, erase and load, step by step
 
@@ -50,7 +53,7 @@ and can be moved as one *data folder*.
 Empty the Trash only after step 5. A data folder holds your own copies of protected material: do not share it.
 
 A data folder contains `library.json`, `catalog.json`, `cards/`, `pdf/`, `tiles/`, `tokens/`, `fonts/`,
-`backgrounds/` and `gallery/`.
+`backgrounds/`, `gallery/`, `components/`, `mats/`, `models/` and `dice.json`.
 
 ### Before publishing changes
 
@@ -95,9 +98,13 @@ Pictures placed in the library's `backgrounds` folder can be used instead; IADB 
 
 The Dice page rolls dice in place of the physical ones, works out the exact odds of an attack (dice, distance, Pierce and surge abilities), compares two attacks side by side and every group of one to three attack dice, and shows the six faces of each die drawn with the app's own symbols. To show pictures of the real dice instead, put one PNG per face in `components/dice` inside the library, named `red-1.png` to `red-6.png` and so on, in the order the page lists them. A document in your library whose name mentions dice can be opened from that page. You can also choose who attacks, the weapon used and who defends. Their dice are placed for you, the fixed bonuses printed on their cards apply on their own, and you tick the optional defenses you use, set conditions and one Power token a side (a house rule in Settings lifts the limit of two held and one spent), and add abilities of other figures. The surge abilities of the chosen cards are spent on their best use for each roll, and you can leave any of them out. The calculator counts the rerolls of the chosen cards, and you can add more; each side rerolls what suits it, the attacker first. A defender who may turn blocks and evades into each other does so when it helps. When a figure on the table attacks or defends, "Resolve attack" takes what the attack used off it; in the roller it also puts the damage and conditions on the defender, and gives the attacker what it recovers or gains. A bleeding attacker takes its strain, a hero at full damage turns wounded, and cards that have to be exhausted are exhausted. Blast, Cleave and other effects on further figures are applied by hand. All of this comes from `dice.json` in your library, keyed by card: `attack` and `defense` (die colours), `melee`, `trial` for weapons that roll a hero's attribute dice, and `effects`, each with the side that uses it, its kind (`fixed`, `optional`, `friend` or `note`), its names and conditions in English and Spanish, and what it adds (also `reroll`, `blockToEvade`, `evadeToBlock` and `overload`, `noPierce`, `surges` lent to the attack and `only` for the figures or traits that may use it, and `exhausts`); and `surges`, each with its `cost`, `damage`, `pierce`, `accuracy`, `dodge`, `hidden`, `melee`, `optional` and words in `en` and `es`.
 
-The Components page lists what every box and ally or villain pack holds. To show pictures, put them in `components/<box code>` inside the library (`SWI01` for the Core Box, and for a pack its name in lowercase with hyphens, such as `darth-vader`), named by piece, such as `doors.png` or `agenda.png`; Spanish ones go in an `es` folder inside it.
+The Components page lists what every box and ally or villain pack holds. To show pictures, put them in `components/<box code>` inside the library (`SWI01` for the Core Box, and for a pack its name in lowercase with hyphens, such as `darth-vader`), named by piece, such as `doors.png` or `agenda.png`; Spanish ones go in an `es` folder inside it. It also lists the guides and rules sheets of each box and pack that your library holds under their published file names, and opens them.
 
 Drokkatta and Saska Teft get a counter on their sheet for their rubble and energy shield tokens; their pictures are `components/rubble.png` and `components/energy-shield.png`.
+
+## 3D Library
+
+Add your own STL files, or OBJ files with a PNG or JPEG picture of the same name (painted figures), to turn, zoom and move them on screen. They are kept in `models/<category>/<box>/<set>` inside the library; the box folder is left out when it is unknown. IADB ships no models.
 
 ## Hero abilities
 

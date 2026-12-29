@@ -21,9 +21,11 @@
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSApplicationCategoryType</key>
-	<string>public.app-category.board-games</string>
+	<string>public.app-category.entertainment</string>
 	<key>LSMultipleInstancesProhibited</key>
 	<true/>
+	<key>LSSupportsGameMode</key>
+	<false/>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2026 Jensy Leonardo Martínez Cruz. GPLv3.</string>
 </dict>

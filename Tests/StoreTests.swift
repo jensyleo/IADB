@@ -114,6 +114,28 @@ struct StoreTests {
         #expect(reloaded.image(for: card.id) != nil)
     }
 
+    @Test func movesTheDataToAnotherFolderAndComesBack() async throws {
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+        let local = root.appending(path: "library"), nas = root.appending(path: "nas")
+        try FileManager.default.createDirectory(at: nas, withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: nas.appending(path: "other.txt"))
+        let store = Store(root: local, external: false, defaults: defaults)
+        #expect(try await store.moveData(to: nas) == local)
+        #expect(store.copying == nil)
+        #expect(store.root.lastPathComponent == "IADB-Data")
+        #expect(Store.chosenRoot(defaults)?.path == store.root.path)
+        #expect(FileManager.default.fileExists(atPath: store.root.appending(path: "library.json").path))
+    }
+
+    @Test func writesNothingWhileTheDataFolderIsMissing() {
+        let missing = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        let store = Store(root: missing, external: true)
+        store.reload()
+        #expect(store.unavailable)
+        #expect(!FileManager.default.fileExists(atPath: missing.path))
+    }
+
     @Test func keepsADamagedLibraryAside() throws {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         try Data("{".utf8).write(to: root.appending(path: "library.json"))
@@ -140,4 +162,20 @@ struct StoreTests {
         #expect(store.image(for: store.db.cards[0].id) != nil)
     }
 
+}
+
+struct CopyCancelTests {
+    @Test func aCancelledCopyLeavesNothingBehind() async throws {
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        let library = root.appending(path: "library"), disk = root.appending(path: "disk")
+        try FileManager.default.createDirectory(at: library.appending(path: "cards"), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: disk, withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: library.appending(path: "cards/a.png"))
+        let copy = Task.detached {
+            withUnsafeCurrentTask { $0?.cancel() }
+            try DataPack.export(library: library, to: disk.appending(path: "data")) { _ in }
+        }
+        await #expect(throws: CancellationError.self) { try await copy.value }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: disk.path).isEmpty)
+    }
 }

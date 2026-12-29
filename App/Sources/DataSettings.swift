@@ -25,8 +25,42 @@ import SwiftUI
 extension Store {
     func exportData(to destination: URL,
                     discard: @escaping @Sendable (URL) throws -> Void = { try Store.moveToTrash($0) }) async throws {
+        try await copyData(to: destination, discard: discard)
+    }
+
+    /// One copy at a time: a second one to the same place would only get in the way of the first.
+    private func copyData(to destination: URL, discard: @escaping @Sendable (URL) throws -> Void) async throws {
+        guard copying == nil else { throw CancellationError() }
+        copying = (0, 0)
+        defer { copying = nil; copyTask = nil; cancellingCopy = false }
         let library = root
-        try await Task.detached { try DataPack.export(library: library, to: destination, discard: discard) }.value
+        let task = Task.detached {
+            try DataPack.export(library: library, to: destination, progress: { done, total in
+                Task { @MainActor in
+                    // Late reports, after the copy ended or out of order, are ignored.
+                    if let current = self.copying, done >= current.done { self.copying = (done, total) }
+                }
+            }, discard: discard)
+        }
+        copyTask = task
+        try await task.value
+    }
+
+    /// Keeps the data in another folder. One that already holds data is used as it is; otherwise the
+    /// current data is copied there first. Returns the folder left behind when a copy was made.
+    @discardableResult
+    func moveData(to chosen: URL) async throws -> URL? {
+        let destination = DataPack.home(in: chosen)
+        if (try? DataPack.check(destination)) != nil {
+            use(destination)
+            return nil
+        }
+        let library = root
+        // A library that was never saved has no index, and the folder would not be recognised.
+        try JSONEncoder().encode(db).write(to: library.appending(path: "library.json"), options: .atomic)
+        try await copyData(to: destination) { try FileManager.default.removeItem(at: $0) }
+        use(destination)
+        return library
     }
 
     /// Replaces everything with the content of a data folder. The old data goes to the Trash.
@@ -57,6 +91,7 @@ struct DataSettings: View {
     @State private var erasing = false
     @State private var unread = 0
     @State private var incoming: URL?
+    @State private var leftover: URL?
 
     var body: some View {
         Form {
@@ -64,6 +99,25 @@ struct DataSettings: View {
                 LabeledContent("Cards", value: store.db.cards.count.formatted())
                 LabeledContent("Documents", value: store.db.documents.count.formatted())
             }
+            Section("Data Location") {
+                Text(verbatim: store.root.path(percentEncoded: false)).font(Theme.caption).textSelection(.enabled)
+                if let copying = store.copying {
+                    ProgressView(value: Double(copying.done), total: Double(max(copying.total, 1))) {
+                        Text("Copying data: \(copying.done.formatted(.byteCount(style: .file))) of \(copying.total.formatted(.byteCount(style: .file)))")
+                    }
+                    Text("Keep IADB open until the copy ends. You can close this window.")
+                        .font(Theme.caption).foregroundStyle(.secondary)
+                    Button(store.cancellingCopy ? "Cancelling…" : "Cancel Copy") { store.cancelCopy() }
+                        .disabled(store.cancellingCopy)
+                }
+                Button("Change Location…", action: relocate)
+                if store.external {
+                    Button("Use This Mac") { store.use(nil) }
+                }
+                Text("The data can live on another disk or a NAS. A folder that already holds IADB data is used as it is; otherwise the current data is copied there.")
+                    .font(Theme.caption).foregroundStyle(.secondary)
+            }
+            .disabled(busy || store.copying != nil)
             Section {
                 Button("Export Data…", action: export)
                 Button("Load Data Folder…", action: choose)
@@ -71,7 +125,7 @@ struct DataSettings: View {
                 Text("A data folder holds your cards, documents, pictures, fonts and the game in progress. IADB ships without any of it.")
                     .font(Theme.caption).foregroundStyle(.secondary)
             }
-            .disabled(busy)
+            .disabled(busy || store.copying != nil)
             Section {
                 if let reading = store.reading {
                     ProgressView(value: Double(reading.done), total: Double(reading.total)) {
@@ -87,12 +141,24 @@ struct DataSettings: View {
             }
             .onChange(of: store.reading == nil, initial: true) { unread = store.unreadCards.count }
             .onChange(of: store.dataVersion) { unread = store.unreadCards.count }
-            if busy { ProgressView() }
+            if busy && store.copying == nil { ProgressView() }
         }
         .formStyle(.grouped)
         // An alert cannot be missed; a line under the buttons fell below the window.
         .alert(outcome ?? "", isPresented: Binding(get: { outcome != nil }, set: { if !$0 { outcome = nil } })) {
             Button("OK") {}
+        }
+        .confirmationDialog("Move the old copy to the Trash?", isPresented: Binding(get: { leftover != nil }, set: { if !$0 { leftover = nil } }),
+                            presenting: leftover) { folder in
+            Button("Move to Trash", role: .destructive) {
+                run(String(localized: "The old copy was moved to the Trash.")) {
+                    // Only the app's own items: the folder itself may hold other things.
+                    if let old = try DataPack.setAside(folder) { try Store.moveToTrash(old) }
+                }
+            }
+            Button("Keep It", role: .cancel) {}
+        } message: { folder in
+            Text("The data is now in the new location. The old copy is still in \(folder.path(percentEncoded: false)).")
         }
         .confirmationDialog("Erase all data?", isPresented: $erasing) {
             Button("Erase All Data", role: .destructive) {
@@ -106,6 +172,22 @@ struct DataSettings: View {
             Button("Load and Replace", role: .destructive) { load(folder) }
         } message: { _ in
             Text("The data you have now is moved to the Trash.")
+        }
+    }
+
+    private func relocate() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.canCreateDirectories = true
+        panel.message = String(localized: "Choose where to keep the data, on this Mac, another disk or a NAS.")
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        busy = true
+        Task {
+            do { leftover = try await store.moveData(to: url) }
+            catch is CancellationError { outcome = String(localized: "The copy was cancelled. Nothing changed.") }
+            catch { outcome = error.localizedDescription }
+            busy = false
         }
     }
 
@@ -137,6 +219,8 @@ struct DataSettings: View {
             do {
                 try await work()
                 outcome = success
+            } catch is CancellationError {
+                outcome = String(localized: "The copy was cancelled. Nothing changed.")
             } catch let failure as DataPack.Failure {
                 outcome = switch failure {
                 case .notADataFolder: String(localized: "That folder is not an IADB data folder.")

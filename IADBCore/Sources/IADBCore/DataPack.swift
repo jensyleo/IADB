@@ -23,7 +23,7 @@ import Foundation
 /// The player's data as one folder, laid out like the library itself. It is how a game is moved,
 /// kept aside or restored; the app never carries any of it.
 public enum DataPack {
-    public static let items = ["library.json", "catalog.json", "cards", "pdf", "tiles", "tokens", "components", "fonts", "backgrounds", "gallery", "mats", "dice.json"]
+    public static let items = ["library.json", "catalog.json", "cards", "pdf", "tiles", "tokens", "components", "fonts", "backgrounds", "gallery", "mats", "models", "dice.json"]
 
     public enum Failure: Error, Equatable {
         case notADataFolder, destinationExists, insideLibrary
@@ -35,9 +35,18 @@ public enum DataPack {
               (try? JSONDecoder().decode(Database.self, from: data)) != nil else { throw Failure.notADataFolder }
     }
 
+    /// The folder to keep the data in when `chosen` is picked: the chosen one if it already holds data or is
+    /// empty, otherwise a folder of the app's own inside it, so that other files are never touched.
+    public static func home(in chosen: URL) -> URL {
+        if (try? check(chosen)) != nil { return chosen }
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: chosen.path)) ?? []
+        return names.allSatisfy { $0.hasPrefix(".") } ? chosen : chosen.appending(path: "IADB-Data")
+    }
+
     /// An earlier export, or an empty folder, is replaced: the old one is handed to `discard` once the new
     /// copy is complete. Any other folder is left alone.
-    public static func export(library: URL, to destination: URL, discard: (URL) throws -> Void) throws {
+    public static func export(library: URL, to destination: URL, progress: ((_ done: Int64, _ total: Int64) -> Void)? = nil,
+                              discard: (URL) throws -> Void) throws {
         let files = FileManager.default
         guard !isInside(destination, library) else { throw Failure.insideLibrary }
         let replacing = files.fileExists(atPath: destination.path)
@@ -50,12 +59,12 @@ public enum DataPack {
         let fresh = destination.deletingLastPathComponent().appending(path: ".iadb-export-\(UUID())")
         try files.createDirectory(at: fresh, withIntermediateDirectories: true)
         do {
-            try copy(from: library, to: fresh)
+            try copy(from: library, to: fresh, progress: progress)
             if replacing { try discard(destination) }
             try files.moveItem(at: fresh, to: destination)
         } catch {
-            // Half a copy would look like a whole one.
-            try? files.removeItem(at: fresh)
+            // Half a copy would look like a whole one. A network disk may need a second go to empty a folder.
+            for _ in 1...3 where files.fileExists(atPath: fresh.path) { try? files.removeItem(at: fresh) }
             throw error
         }
     }
@@ -98,10 +107,44 @@ public enum DataPack {
         try FileManager.default.removeItem(at: staged)
     }
 
-    private static func copy(from source: URL, to destination: URL) throws {
-        for item in items where FileManager.default.fileExists(atPath: source.appending(path: item).path) {
-            try FileManager.default.copyItem(at: source.appending(path: item), to: destination.appending(path: item))
+    /// Copies file by file, so that a long copy can say how far it is, in bytes.
+    private static func copy(from source: URL, to destination: URL, progress: ((Int64, Int64) -> Void)? = nil) throws {
+        let files = FileManager.default
+        var pending: [(path: String, size: Int64)] = []
+        for item in items {
+            let url = source.appending(path: item)
+            var folder: ObjCBool = false
+            guard files.fileExists(atPath: url.path, isDirectory: &folder) else { continue }
+            guard folder.boolValue else {
+                pending.append((item, size(of: url)))
+                continue
+            }
+            try files.createDirectory(at: destination.appending(path: item), withIntermediateDirectories: true)
+            for inner in try files.subpathsOfDirectory(atPath: url.path) {
+                let path = "\(item)/\(inner)"
+                var isFolder: ObjCBool = false
+                _ = files.fileExists(atPath: source.appending(path: path).path, isDirectory: &isFolder)
+                if isFolder.boolValue {
+                    try files.createDirectory(at: destination.appending(path: path), withIntermediateDirectories: true)
+                } else {
+                    pending.append((path, size(of: source.appending(path: path))))
+                }
+            }
         }
+        let total = pending.reduce(0) { $0 + $1.size }
+        var done: Int64 = 0
+        progress?(done, total)
+        for file in pending {
+            // A copy run in a task can be cancelled between files.
+            try Task.checkCancellation()
+            try files.copyItem(at: source.appending(path: file.path), to: destination.appending(path: file.path))
+            done += file.size
+            progress?(done, total)
+        }
+    }
+
+    private static func size(of file: URL) -> Int64 {
+        Int64((try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
     }
 
     private static func isInside(_ url: URL, _ folder: URL) -> Bool {
