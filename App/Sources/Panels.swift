@@ -277,7 +277,7 @@ struct AboutView: View {
     var body: some View {
         VStack(spacing: 10) {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 96, height: 96)
-            Text(verbatim: "iadb").font(Theme.logo(40)).foregroundStyle(Theme.accent)
+            Wordmark(size: 56)
             Text("Version \(version)").foregroundStyle(.secondary)
             Text("A digital game table for your own board game cards.")
                 .multilineTextAlignment(.center)

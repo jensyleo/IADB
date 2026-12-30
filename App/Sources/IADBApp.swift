@@ -64,6 +64,7 @@ struct IADBApp: App {
 
         Window("About IADB", id: "about") {
             AboutView()
+                .environment(store)
                 .environment(\.font, Theme.body)
                 .preferredColorScheme(.dark)
         }
@@ -204,6 +205,7 @@ struct RootView: View {
                     SwiftUI.Section {
                         ForEach(group.sections, id: \.self) { item in
                             Label(item.title, systemImage: item.icon).font(Theme.row).lineLimit(1).minimumScaleFactor(0.7).tag(item)
+                                .listItemTint(Theme.accent)
                         }
                     } header: {
                         Text(group.title).sectionTitle()
@@ -211,9 +213,11 @@ struct RootView: View {
                 }
                 SwiftUI.Section {
                     Label("Favorites", systemImage: "star").font(Theme.row).lineLimit(1).minimumScaleFactor(0.7).tag(Section.favorites)
+                        .listItemTint(Theme.accent)
                     ForEach(store.db.shelves) { shelf in
                         Label(shelf.name, systemImage: shelf.isSmart ? "folder.badge.gearshape" : "folder")
                             .font(Theme.row)
+                            .listItemTint(Theme.accent)
                             .tag(Section.shelf(shelf.id))
                             .contextMenu {
                                 Button("Edit Folder…") { editedShelf = shelf }
@@ -230,9 +234,8 @@ struct RootView: View {
             .background(Theme.background)
             .navigationSplitViewColumnWidth(min: 215, ideal: 225)
             .safeAreaInset(edge: .top) {
-                Text(verbatim: "iadb").font(Theme.logo(46)).foregroundStyle(Theme.accent)
-                    .shadow(color: Theme.accent.opacity(0.5), radius: 8)
-                    .frame(maxWidth: .infinity).padding(.top, 4)
+                Wordmark(size: 44)
+                    .frame(maxWidth: .infinity).padding(.horizontal, 10).padding(.vertical, 6)
             }
             .safeAreaInset(edge: .bottom) {
                 VStack(alignment: .leading, spacing: 6) {

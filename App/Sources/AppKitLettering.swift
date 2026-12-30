@@ -23,7 +23,7 @@ import ObjectiveC
 
 /// Buttons, pop-ups, menus, tabs and alerts take their lettering from AppKit's system fonts and
 /// ignore the view's font. Those factories are replaced for this process only, so that they use
-/// the app's lettering too: Libre Franklin, or Aurebesh when the player reads it.
+/// the app's lettering too: Palatino, or Aurebesh when the player reads it.
 enum AppKitLettering {
     private nonisolated(unsafe) static var aurebesh = false
 
@@ -48,7 +48,7 @@ enum AppKitLettering {
 
     /// Whether a font is already one of the app's own.
     private static func isOwn(_ font: NSFont) -> Bool {
-        ["Aurebesh", "LibreFranklin", "StarJedi"].contains { font.fontName.hasPrefix($0) }
+        ["Aurebesh", "LibreFranklin", "StarJedi", "Palatino", "DINAlternate"].contains { font.fontName.hasPrefix($0) }
     }
 
     private static func substitute(in type: AnyClass) {
@@ -70,7 +70,7 @@ enum AppKitLettering {
     private static func font(_ size: CGFloat, bold: Bool) -> NSFont? {
         let size = size > 0 ? size : 13
         if aurebesh { return NSFont(name: "AurebeshAF-Canon", size: size * 0.82) }
-        return NSFont(name: bold ? "LibreFranklin-Thin_Bold" : "LibreFranklin-Thin_Regular", size: size)
+        return NSFont(name: bold ? "Palatino-Bold" : "Palatino-Roman", size: size)
     }
 
     private static func replace(_ name: String, with make: @escaping @convention(block) (AnyObject, CGFloat) -> NSFont?) {

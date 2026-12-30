@@ -37,7 +37,7 @@ struct HeroTile: View {
         VStack(alignment: .leading, spacing: compact ? 5 : 7) {
             // The sheet carries the name; a hand-made player has no sheet to carry it.
             if sheet.flatMap({ store.image(for: $0.id) }) == nil {
-                Text(player.name).font(Theme.display(17)).lineLimit(1)
+                Text(player.name).font(Theme.plate(17)).lineLimit(1)
             }
             let picture = Group {
                 if let sheet, let image = store.image(for: sheet.id) {
@@ -65,6 +65,7 @@ struct HeroTile: View {
             }
             cards.frame(height: compact ? 48 : nil)
         }
+        .environment(\.font, Theme.plateText(12.5))
         .tile(color: Theme.accent, alert: player.isWounded, dimmed: player.activated)
         .overlay(alignment: .topTrailing) { RemoveButton { confirmingRemoval = true } }
         // A hero carries cards, damage and experience: ask before losing them.
@@ -102,7 +103,7 @@ struct HeroTile: View {
         }
         if player.isDefeated {
             Text(player.isWounded ? "Withdrawn from the mission" : "Defeated: press Wound")
-                .font(Theme.caption.bold()).foregroundStyle(Theme.danger).lineLimit(compact ? 1 : nil)
+                .font(Theme.plateText(11, bold: true)).foregroundStyle(Theme.danger).lineLimit(compact ? 1 : nil)
         }
         if !compact {
             HStack(spacing: 10) {
@@ -113,11 +114,11 @@ struct HeroTile: View {
         TokenBar(figure: $player, size: layout.tokenSize, activated: $player.activated, look: look)
         HStack(spacing: 6) {
             Button { player.rest() } label: { turnLabel("Rest") }
-                .buttonStyle(NeonButtonStyle()).fixedSize(horizontal: !compact, vertical: true)
+                .buttonStyle(NeonButtonStyle(plate: true)).fixedSize(horizontal: !compact, vertical: true)
                 // Nothing to recover.
                 .disabled(player.strain == 0 && player.wounds == 0)
             Button { player.setWounded(!player.isWounded) } label: { turnLabel(player.isWounded ? "Wounded" : "Wound") }
-                .buttonStyle(NeonButtonStyle(selected: player.isWounded))
+                .buttonStyle(NeonButtonStyle(selected: player.isWounded, plate: true))
                 .fixedSize(horizontal: !compact, vertical: true)
             // A crowded table has no line to spare for them.
             if compact {
@@ -141,7 +142,7 @@ struct HeroTile: View {
         VStack(spacing: 5) {
             TokenMeter(name: "damage", title: "Damage", symbol: "burst", color: Theme.danger,
                        value: $player.wounds, limit: player.limits.health, size: compact ? 28 : 44)
-            TokenMeter(name: "strain", title: "Strain", symbol: "waveform.path.ecg", color: Theme.line,
+            TokenMeter(name: "strain", title: "Strain", symbol: "waveform.path.ecg", color: Theme.strain,
                        value: $player.strain, limit: player.limits.endurance, size: compact ? 28 : 44)
         }
         .fixedSize()
@@ -178,8 +179,8 @@ struct HeroTile: View {
 
     private func brief(_ name: LocalizedStringKey, _ amount: Int) -> some View {
         HStack(spacing: 3) {
-            Text(name).font(Theme.caption).foregroundStyle(Theme.accent)
-            Text("\(amount)").font(Theme.display(16).monospacedDigit())
+            Text(name).font(Theme.plateText(11)).foregroundStyle(Theme.accent)
+            Text("\(amount)").font(Theme.plate(16).monospacedDigit())
         }
         .accessibilityElement(children: .combine)
     }
@@ -209,13 +210,13 @@ struct HeroTile: View {
     /// One value in its own box: the name above, the number large below.
     private func value(_ name: LocalizedStringKey, _ amount: Int, width: CGFloat, number: CGFloat, title: CGFloat) -> some View {
         box(Text(name), width: width, title: title) {
-            Text("\(amount)").font(Theme.display(number).monospacedDigit()).foregroundStyle(.white)
+            Text("\(amount)").font(Theme.plate(number).monospacedDigit()).foregroundStyle(.white)
         }
     }
 
     private func box(_ name: Text, width: CGFloat, title: CGFloat, @ViewBuilder content: () -> some View) -> some View {
         VStack(spacing: 0) {
-            name.font(Theme.display(title)).textCase(.uppercase).foregroundStyle(Theme.accent)
+            name.font(Theme.plate(title)).textCase(.uppercase).foregroundStyle(Theme.accent)
                 .lineLimit(1).minimumScaleFactor(0.5)
                 // The same height for every box, however much its name had to shrink.
                 .frame(height: title * 1.25)
@@ -223,13 +224,15 @@ struct HeroTile: View {
         }
         .padding(.horizontal, 3).padding(.vertical, compact ? 2 : 5)
         .frame(width: width)
-        .background(Theme.line.opacity(0.14))
-        .overlay(Rectangle().strokeBorder(Theme.line.opacity(0.7), lineWidth: 1))
+        // A plate of brushed steel, like the values printed on a hero's card.
+        .background(LinearGradient(colors: [Color(white: 0.34), Color(white: 0.17)], startPoint: .top, endPoint: .bottom),
+                    in: .rect(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.line, lineWidth: 1))
         .accessibilityElement(children: .combine)
     }
 
     private func turnLabel(_ title: LocalizedStringKey) -> some View {
-        Text(title).starTitle(compact ? 14 : 21).padding(.horizontal, compact ? 0 : 4).padding(.vertical, compact ? 1 : 6)
+        Text(title).plateTitle(compact ? 14 : 21).padding(.horizontal, compact ? 0 : 4).padding(.vertical, compact ? 1 : 6)
     }
 
     /// The hero's cards in small, wrapped so that any mouse wheel reaches them all. A click exhausts or readies one.
@@ -278,7 +281,7 @@ struct LimitsEditor: View {
             row("Endurance", \.endurance, printed)
             row("Health", \.health, printed)
             if let printed, printed != player.attributes {
-                Button("Restore card values") { player.setLimits(printed) }.buttonStyle(NeonButtonStyle())
+                Button("Restore card values") { player.setLimits(printed) }.buttonStyle(NeonButtonStyle(plate: true))
             }
         }
     }
@@ -296,7 +299,7 @@ struct LimitsEditor: View {
                 let start = changed || printed == nil ? String(localized: "By hand: \(player.attributes[keyPath: path])")
                     : String(localized: "Card: \(player.attributes[keyPath: path])")
                 Text(([start] + sources.map { "\($0.name) +\($0.bonus[keyPath: path])" }).joined(separator: " · "))
-                    .font(Theme.caption).foregroundStyle(Theme.accent).multilineTextAlignment(.trailing)
+                    .font(Theme.plateText(11)).foregroundStyle(Theme.accent).multilineTextAlignment(.trailing)
             }
         }
     }
@@ -321,7 +324,7 @@ struct DiceRow: View {
     var body: some View {
         HStack(spacing: 2) {
             ForEach(Array(dice.enumerated()), id: \.offset) { _, die in DieSquare(color: die, size: size) }
-            if dice.isEmpty { Text("—").font(Theme.caption) }
+            if dice.isEmpty { Text("—").font(Theme.plateText(11)) }
         }
         .frame(minHeight: size + 4)
         .accessibilityElement(children: .ignore)
@@ -359,7 +362,7 @@ struct TrialsEditor: View {
             Text("Attribute tests").sectionTitle()
             ForEach(HeroTrial.allCases) { trial in
                 HStack(spacing: 6) {
-                    Text(trial.title).font(Theme.row).lineLimit(1)
+                    Text(trial.title).font(Theme.plateText(13)).lineLimit(1)
                     Spacer(minLength: 4)
                     ForEach(Array(dice[trial].enumerated()), id: \.offset) { index, die in
                         Button { change(dice) { $0[trial].remove(at: index) } } label: { DieSquare(color: die, size: 22) }
@@ -380,7 +383,7 @@ struct TrialsEditor: View {
                 }
             }
             if player.dice != nil, printed != nil {
-                Button("Restore card dice") { player.dice = nil }.buttonStyle(NeonButtonStyle())
+                Button("Restore card dice") { player.dice = nil }.buttonStyle(NeonButtonStyle(plate: true))
             }
         }
     }
@@ -411,7 +414,7 @@ struct AllyTile: View {
             // Also keeps the corner free for the remove button.
             let named = figure.cardID.flatMap(store.card)?.name != figure.name || figure.cardID.flatMap { store.image(for: $0) } == nil
             if named || !compact {
-                Text(named ? shownName(figure.name) : " ").font(Theme.display(17)).lineLimit(1).padding(.trailing, 22)
+                Text(named ? shownName(figure.name) : " ").font(Theme.plate(17)).lineLimit(1).padding(.trailing, 22)
             }
             // The card goes where a hero has the sheet: above the counters, or beside them on a large tile.
             let picture = Group {
@@ -439,6 +442,7 @@ struct AllyTile: View {
             }
             if !compact { Spacer(minLength: 0) }
         }
+        .environment(\.font, Theme.plateText(12.5))
         .tile(color: .green, alert: health > 0 && figure.health == 0, dimmed: figure.activated)
         .overlay(alignment: .topTrailing) { RemoveButton(action: remove) }
     }
@@ -455,7 +459,7 @@ struct AllyTile: View {
             }
         }
         if health > 0 && figure.health == 0 {
-            Text("Defeated").font(Theme.caption.bold()).foregroundStyle(Theme.danger)
+            Text("Defeated").font(Theme.plateText(11, bold: true)).foregroundStyle(Theme.danger)
         }
         TokenBar(figure: $figure, size: layout.tokenSize, activated: $figure.activated, look: look)
     }
@@ -484,7 +488,7 @@ struct RemoveButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "xmark").font(Theme.caption.bold()).frame(width: 20, height: 20)
+            Image(systemName: "xmark").font(Theme.plateText(11, bold: true)).frame(width: 20, height: 20)
                 .background(.black.opacity(0.7), in: Circle())
                 .contentShape(.circle)
         }

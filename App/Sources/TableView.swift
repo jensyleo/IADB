@@ -93,7 +93,7 @@ struct TableView: View {
                         .lineLimit(1).minimumScaleFactor(0.5)
                 }
                 Counter(title: "Round", value: $store.db.session.round, minimum: 1).fixedSize()
-                Button("End Round") { store.db.session.endRound() }.buttonStyle(NeonButtonStyle()).fixedSize()
+                Button("End Round") { store.db.session.endRound() }.buttonStyle(NeonButtonStyle(primary: true)).fixedSize()
                 Counter(title: "Threat", value: $store.db.session.threat).fixedSize()
                 Button("Find Card", systemImage: "magnifyingglass") {
                     NotificationCenter.default.post(name: .findCard, object: nil)
@@ -280,15 +280,15 @@ struct TableView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     sheet(of: value)
                     Button(value.activated ? "Activated" : "Activate") { player.wrappedValue.activated.toggle() }
-                        .buttonStyle(NeonButtonStyle(selected: value.activated))
+                        .buttonStyle(NeonButtonStyle(selected: value.activated, plate: true))
                     // The name and what changes every turn on the left; the values of the sheet beside them,
                     // their title on the line of the name.
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
                         VStack(alignment: .leading, spacing: 8) {
-                            TextField("Name", text: player.name).textFieldStyle(.plain).starTitle(21)
+                            TextField("Name", text: player.name).textFieldStyle(.plain).plateTitle(21)
                             TokenMeter(name: "damage", title: "Damage", symbol: "burst", color: Theme.danger,
                                        value: player.wounds, limit: value.limits.health, size: 34)
-                            TokenMeter(name: "strain", title: "Strain", symbol: "waveform.path.ecg", color: Theme.line,
+                            TokenMeter(name: "strain", title: "Strain", symbol: "waveform.path.ecg", color: Theme.strain,
                                        value: player.strain, limit: value.limits.endurance, size: 34)
                         }
                         .frame(width: 180)
@@ -297,7 +297,7 @@ struct TableView: View {
                     AbilitiesSection(player: player, sheet: sheetCard(of: value))
                     TrialsEditor(player: player, printed: store.printedDice(of: value, sheet: sheetCard(of: value)))
                     HStack {
-                        Button("Rest") { player.wrappedValue.rest() }.buttonStyle(NeonButtonStyle())
+                        Button("Rest") { player.wrappedValue.rest() }.buttonStyle(NeonButtonStyle(plate: true))
                             .disabled(value.strain == 0 && value.wounds == 0)
                         Button(value.isWounded ? "Wounded" : "Wound") { player.wrappedValue.setWounded(!value.isWounded) }
                             .buttonStyle(NeonButtonStyle(selected: value.isWounded))

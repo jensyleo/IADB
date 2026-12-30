@@ -21,14 +21,17 @@
 import IADBCore
 import SwiftUI
 
-/// A space-opera look built from colours and fonts that ship with macOS; no film artwork or logos.
+/// The look of a tabletop space campaign, from colours and fonts that ship with macOS; no artwork or logos.
 enum Theme {
-    static let background = Color(red: 0.016, green: 0.02, blue: 0.035)
-    static let panel = Color(red: 0.05, green: 0.065, blue: 0.095)
-    /// Hologram blue, for frames and the second counter.
+    static let background = Color(red: 0.051, green: 0.039, blue: 0.035)
+    static let panel = Color(red: 0.102, green: 0.098, blue: 0.11)
+    /// Hologram blue, for frames.
     static let line = Color(red: 0.27, green: 0.66, blue: 0.95)
     /// Opening-crawl gold, for titles and whatever is selected.
     static let accent = Color(red: 1, green: 0.8, blue: 0.2)
+    /// The red stripe of the cards, for the main action.
+    static let stripe = Color(red: 0.65, green: 0.184, blue: 0.169)
+    static let strain = Color(red: 0.27, green: 0.66, blue: 0.95)
     static let danger = Color(red: 0.95, green: 0.22, blue: 0.2)
     static let warning = Color(red: 1, green: 0.52, blue: 0.16)
 
@@ -40,14 +43,21 @@ enum Theme {
 
     private static func alien(_ size: CGFloat) -> Font { .custom("AurebeshAF-Canon", size: size) }
 
-    /// Libre Franklin, the free revival of the Franklin Gothic of the films' titles. It is a variable
-    /// font, so its weights carry the name of the default instance.
+    /// A DIN face for titles and a serif for text, as the game's cards have.
     static func display(_ size: CGFloat) -> Font {
-        aurebesh ? alien(size * 0.7) : .custom("LibreFranklin-Thin_Bold", size: size * 0.82)
+        aurebesh ? alien(size * 0.7) : .custom("DINAlternate-Bold", size: size * 0.86)
     }
     static func text(_ size: CGFloat, bold: Bool = false) -> Font {
+        aurebesh ? alien(size * 0.88) : .custom(bold ? "Palatino-Bold" : "Palatino-Roman", size: size)
+    }
+    /// The figure cards on the table keep their own lettering: Libre Franklin, and the player's Star Jedi.
+    static func plate(_ size: CGFloat) -> Font {
+        aurebesh ? alien(size * 0.7) : .custom("LibreFranklin-Thin_Bold", size: size * 0.82)
+    }
+    static func plateText(_ size: CGFloat, bold: Bool = false) -> Font {
         aurebesh ? alien(size * 0.88) : .custom(bold ? "LibreFranklin-Thin_Bold" : "LibreFranklin-Thin_Regular", size: size)
     }
+
     static var body: Font { text(12.5) }
     static var caption: Font { text(11) }
     static var caption2: Font { text(10) }
@@ -55,14 +65,6 @@ enum Theme {
     /// For rows and pickers, which do not take the environment's font by themselves.
     static var row: Font? { text(13) }
     static var number: Font { text(15) }
-
-    /// The film-logo lettering is a fan font that may not be redistributed with the app: it is used
-    /// only when the player has put it in the library's `fonts` folder.
-    static func logo(_ size: CGFloat) -> Font {
-        aurebesh ? alien(size * 0.62) : hasLogoFont ? .custom("StarJedi", size: size * 0.7) : display(size)
-    }
-
-    private(set) nonisolated(unsafe) static var hasLogoFont = false
 
     /// Makes the bundled fonts and the player's own available to this process.
     static func registerFonts(library: URL) {
@@ -72,7 +74,6 @@ enum Theme {
         for url in bundled + own where ["ttf", "otf"].contains(url.pathExtension.lowercased()) {
             CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
         }
-        hasLogoFont = NSFont(name: "StarJedi", size: 12) != nil
         hasAurebeshFont = NSFont(name: "AurebeshAF-Canon", size: 12) != nil
         aurebesh = hasAurebeshFont && UserDefaults.standard.bool(forKey: aurebeshKey)
     }
@@ -116,13 +117,19 @@ struct Chamfered: InsettableShape {
 extension View {
     func neonPanel() -> some View { modifier(NeonPanel()) }
 
-    /// A large title in the logo lettering, whose capitals are alternates: lower case reads right.
+    /// A large title.
     func starTitle(_ size: CGFloat) -> some View {
-        font(Theme.logo(size)).textCase(.lowercase)
+        font(Theme.display(size * 1.15))
+    }
+
+    /// A heading on a figure card, in the film lettering when the player has it in the data folder.
+    func plateTitle(_ size: CGFloat) -> some View {
+        let jedi = !Theme.aurebesh && NSFont(name: "StarJedi", size: 12) != nil
+        return font(jedi ? .custom("StarJedi", size: size * 0.7) : Theme.plate(size)).textCase(.lowercase)
     }
 
     func sectionTitle() -> some View {
-        font(Theme.logo(15)).textCase(.lowercase).foregroundStyle(Theme.accent)
+        font(Theme.display(16)).textCase(Theme.aurebesh ? nil : .uppercase).foregroundStyle(Theme.accent)
     }
 }
 
@@ -164,30 +171,53 @@ struct Segments<Value: Hashable>: View {
 
 struct NeonButtonStyle: ButtonStyle {
     var selected = false
+    /// The main action of a screen, in the cards' red.
+    var primary = false
+    /// Lettered as the figure cards are.
+    var plate = false
 
     func makeBody(configuration: Configuration) -> some View {
-        Face(configuration: configuration, selected: selected)
+        Face(configuration: configuration, selected: selected, primary: primary, plate: plate)
     }
 
     /// A view of its own, because only a view can tell that its button is disabled.
     private struct Face: View {
         let configuration: Configuration
         let selected: Bool
+        let primary: Bool
+        let plate: Bool
         @Environment(\.isEnabled) private var enabled
 
         var body: some View {
             let lit = enabled && (selected || configuration.isPressed)
             configuration.label
                 // Aurebesh has a single case and is already wide: no capitals or spacing to add.
-                .font(Theme.display(15)).textCase(Theme.aurebesh ? nil : .uppercase).kerning(Theme.aurebesh ? 0 : 1)
+                .font(plate ? Theme.plate(15) : Theme.display(15)).textCase(Theme.aurebesh ? nil : .uppercase).kerning(Theme.aurebesh ? 0 : 1)
                 // A long label shrinks rather than breaking in two.
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .padding(.horizontal, 8)
                 .frame(minWidth: 28, minHeight: 26)
-                .foregroundStyle(!enabled ? Color(white: 0.5) : lit ? Theme.background : Theme.accent)
-                .background(!enabled ? Color(white: 0.22) : lit ? Theme.accent : Theme.line.opacity(0.14))
-                .overlay(Rectangle().strokeBorder(enabled ? Theme.line : Color(white: 0.34), lineWidth: 1))
+                .foregroundStyle(!enabled ? Color(white: 0.5) : lit ? Theme.background : primary ? .white : Theme.accent)
+                .background(!enabled ? Color(white: 0.22) : lit ? Theme.accent : primary ? Theme.stripe : Theme.panel,
+                            in: Chamfered(cut: 7))
+                .overlay(Chamfered(cut: 7).strokeBorder(enabled ? Theme.line : Color(white: 0.34), lineWidth: 1))
                 .contentShape(.rect)
+        }
+    }
+}
+
+/// The game's own wordmark when the player has one in the data folder ("branding/logo.png"), else the app's name.
+struct Wordmark: View {
+    let size: CGFloat
+    @Environment(Store.self) private var store
+
+    var body: some View {
+        if let logo = NSImage(contentsOf: store.root.appending(path: "branding/logo.png")) {
+            Image(nsImage: logo).resizable().scaledToFit().frame(maxWidth: size * 4.4)
+                .frame(minHeight: size * 1.6)
+                .accessibilityLabel(Text(verbatim: "IADB"))
+        } else {
+            Text(verbatim: "IADB").font(Theme.display(size)).foregroundStyle(Theme.accent)
         }
     }
 }

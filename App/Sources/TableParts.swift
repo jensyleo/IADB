@@ -118,12 +118,12 @@ struct FigureRow: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(shownName(figure.name)).bold()
                     Button(figure.activated ? "Activated" : "Activate") { figure.activated.toggle() }
-                        .buttonStyle(NeonButtonStyle(selected: figure.activated))
+                        .buttonStyle(NeonButtonStyle(selected: figure.activated, plate: true))
                 }
                 Spacer()
                 Button("Remove", systemImage: "xmark", action: remove).labelStyle(.iconOnly).buttonStyle(.borderless)
             }
-            Counter(title: "Health", value: $figure.health)
+            Counter(title: "Health", value: $figure.health, plate: true)
             // The tokens shrink with the panel; a row wider than it would be cut at both ends.
             ViewThatFits(in: .horizontal) {
                 ForEach([36, 31, 27, 23] as [CGFloat], id: \.self) { size in
@@ -131,6 +131,7 @@ struct FigureRow: View {
                 }
             }
         }
+        .environment(\.font, Theme.plateText(12.5))
         .padding(8)
         .background(color.opacity(figure.health == 0 ? 0.3 : 0.1))
         .overlay(alignment: .leading) { color.frame(width: 3) }
@@ -145,6 +146,8 @@ struct Counter: View {
     var minimum = 0
     /// Little room: the parts sit close and a long title shrinks.
     var tight = false
+    /// On a figure card, lettered as the card is.
+    var plate = false
 
     var body: some View {
         HStack(spacing: tight ? 3 : nil) {
@@ -152,11 +155,11 @@ struct Counter: View {
                 .fixedSize(horizontal: !tight, vertical: true)
             Spacer(minLength: tight ? 2 : 8)
             Button("Decrease", systemImage: "minus") { value = max(minimum, value - step) }
-                .labelStyle(.iconOnly).buttonStyle(NeonButtonStyle()).accessibilityHint(Text(title))
+                .labelStyle(.iconOnly).buttonStyle(NeonButtonStyle(plate: plate)).accessibilityHint(Text(title))
                 .disabled(value <= minimum)
-            Text("\(value)").font(Theme.number.bold().monospacedDigit()).frame(minWidth: tight ? 24 : 36)
+            Text("\(value)").font(plate ? Theme.plateText(15, bold: true).monospacedDigit() : Theme.number.bold().monospacedDigit()).frame(minWidth: tight ? 24 : 36)
             Button("Increase", systemImage: "plus") { value += step }
-                .labelStyle(.iconOnly).buttonStyle(NeonButtonStyle()).accessibilityHint(Text(title))
+                .labelStyle(.iconOnly).buttonStyle(NeonButtonStyle(plate: plate)).accessibilityHint(Text(title))
         }
         .fixedSize(horizontal: false, vertical: true)
     }

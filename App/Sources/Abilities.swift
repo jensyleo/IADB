@@ -39,18 +39,18 @@ struct AbilityView: View {
             } label: {
                 HStack(spacing: 5) {
                     Image(systemName: used ? "checkmark.circle.fill" : "circle").foregroundStyle(used ? .gray : Theme.accent)
-                    Text(shownTitle(ability)).font(Theme.display(16)).strikethrough(used)
+                    Text(shownTitle(ability)).font(Theme.plate(16)).strikethrough(used)
                 }
             }
             .buttonStyle(.plain)
             .help(Text("Mark as used this round"))
             .accessibilityAddTraits(used ? .isSelected : [])
             let price = cost(of: ability)
-            if !price.isEmpty { Text(price).font(Theme.caption.bold()).foregroundStyle(Theme.line) }
+            if !price.isEmpty { Text(price).font(Theme.plateText(11, bold: true)).foregroundStyle(Theme.line) }
             Text(shownText(ability))
-                .font(Theme.body).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                .font(Theme.plateText(12.5)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             if spanishInterface && ability.spanish.isEmpty {
-                Text("Missing in Spanish").font(Theme.caption2.bold()).foregroundStyle(Theme.accent)
+                Text("Missing in Spanish").font(Theme.plateText(10, bold: true)).foregroundStyle(Theme.accent)
             }
         }
         .opacity(used ? 0.55 : 1)
@@ -71,7 +71,7 @@ struct AbilitiesSection: View {
                 HStack {
                     Text("Abilities").sectionTitle()
                     Spacer()
-                    Button("Correct…") { editing = true }.buttonStyle(NeonButtonStyle())
+                    Button("Correct…") { editing = true }.buttonStyle(NeonButtonStyle(plate: true))
                 }
                 let abilities = store.card(sheet.id)?.abilities
                 ForEach(Array((abilities ?? []).enumerated()), id: \.offset) { _, ability in
@@ -79,7 +79,7 @@ struct AbilitiesSection: View {
                 }
                 if abilities?.isEmpty == true {
                     Text("None could be read from this sheet. Press Correct to write them.")
-                        .font(Theme.caption).foregroundStyle(.secondary)
+                        .font(Theme.plateText(11)).foregroundStyle(.secondary)
                 }
             }
             .task(id: sheet.id) { await store.readAbilities(of: sheet.id) }
@@ -106,7 +106,7 @@ struct AbilityChips: View {
             } else if compact {
                 // A crowded table has room for one button.
                 Button("Abilities", systemImage: "bolt.fill") { shown = 0 }
-                    .labelStyle(.iconOnly).buttonStyle(NeonButtonStyle()).help(abilities.map(tip).joined(separator: "\n\n"))
+                    .labelStyle(.iconOnly).buttonStyle(NeonButtonStyle(plate: true)).help(abilities.map(tip).joined(separator: "\n\n"))
                     .popover(isPresented: Binding(get: { shown != nil }, set: { if !$0 { shown = nil } })) {
                         popover(abilities)
                     }
@@ -114,7 +114,7 @@ struct AbilityChips: View {
                 HStack(spacing: 5) {
                     ForEach(Array(abilities.enumerated()), id: \.offset) { index, ability in
                         Button(shownTitle(ability)) { shown = index }
-                            .buttonStyle(NeonButtonStyle())
+                            .buttonStyle(NeonButtonStyle(plate: true))
                             .opacity(player.usedAbilities.contains(ability.title) ? 0.45 : 1)
                             .help(tip(ability))
                             .popover(isPresented: Binding(get: { shown == index }, set: { if !$0 { shown = nil } })) {

@@ -253,15 +253,15 @@ struct TokenMeter: View {
                 // Beside the icon: above the first counter there is no room.
                 .hoverTip(Text(title), beside: true)
             Button("Decrease", systemImage: "minus") { value = max(0, value - 1) }
-                .labelStyle(.iconOnly).buttonStyle(NeonButtonStyle()).accessibilityHint(Text(title))
+                .labelStyle(.iconOnly).buttonStyle(NeonButtonStyle(plate: true)).accessibilityHint(Text(title))
                 .disabled(value <= 0)
-            Text(limit > 0 ? "\(value) / \(limit)" : "\(value)").font(Theme.number.bold().monospacedDigit())
+            Text(limit > 0 ? "\(value) / \(limit)" : "\(value)").font(Theme.plateText(15, bold: true).monospacedDigit())
                 .lineLimit(1).minimumScaleFactor(0.7).frame(width: 62)
                 .foregroundStyle(limit > 0 && value >= limit ? Theme.danger : .primary)
                 .accessibilityLabel(Text(title))
                 .accessibilityValue(Text("\(value)"))
             Button("Increase", systemImage: "plus") { value = limit > 0 ? min(limit, value + 1) : value + 1 }
-                .labelStyle(.iconOnly).buttonStyle(NeonButtonStyle()).accessibilityHint(Text(title))
+                .labelStyle(.iconOnly).buttonStyle(NeonButtonStyle(plate: true)).accessibilityHint(Text(title))
                 .disabled(limit > 0 && value >= limit)
         }
         .fixedSize(horizontal: false, vertical: true)

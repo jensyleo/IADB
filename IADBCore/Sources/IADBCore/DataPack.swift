@@ -23,7 +23,7 @@ import Foundation
 /// The player's data as one folder, laid out like the library itself. It is how a game is moved,
 /// kept aside or restored; the app never carries any of it.
 public enum DataPack {
-    public static let items = ["library.json", "catalog.json", "cards", "pdf", "tiles", "tokens", "components", "fonts", "backgrounds", "gallery", "mats", "models", "dice.json", "audio"]
+    public static let items = ["library.json", "catalog.json", "cards", "pdf", "tiles", "tokens", "components", "fonts", "backgrounds", "branding", "gallery", "mats", "models", "dice.json", "audio"]
 
     /// The parts that can be left out of a backup. The indexes always travel: without them it is not one.
     public enum Part: String, CaseIterable, Sendable {
@@ -35,7 +35,7 @@ public enum DataPack {
             case .cards: ["cards"]
             case .documents: ["pdf"]
             case .table: ["tiles", "tokens", "components", "mats"]
-            case .pictures: ["fonts", "backgrounds", "gallery"]
+            case .pictures: ["fonts", "backgrounds", "branding", "gallery"]
             case .audio: ["audio"]
             }
         }

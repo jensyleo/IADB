@@ -6,6 +6,16 @@ All notable changes to **IADB**. Format based on
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-30
+
+### Added
+- "Box of the Mission" ambience, now the default: the cover picture of the mission's box, from your data folder.
+- A game logo placed at `branding/logo.png` in your data folder replaces the app name; data folders and backups carry it.
+
+### Changed
+- New lettering: DIN Alternate and Palatino. The figure cards on the table keep Libre Franklin and Star Jedi.
+- Cut-corner buttons, steel plates for the hero values, and "End Round" in red.
+
 ## [1.4.1] - 2026-12-30
 
 ### Changed

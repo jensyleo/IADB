@@ -83,10 +83,11 @@ Scripts/package-release.sh
 
 ## Fonts
 
-Headings use [Libre Franklin](https://fonts.google.com/specimen/Libre+Franklin) by The Libre Franklin Project Authors, bundled under the SIL Open Font License 1.1.
-Titles switch to Boba Fonts' Star Jedi when `Starjedi.ttf` is placed in the library's `fonts` folder; that font is not distributed with IADB.
+The lettering is DIN Alternate and Palatino, which come with macOS; the figure cards on the table use [Libre Franklin](https://fonts.google.com/specimen/Libre+Franklin), bundled under the SIL Open Font License 1.1, and their headings switch to Star Jedi when `Starjedi.ttf` is in your data folder's `fonts` (not distributed with IADB). The game logo appears instead of the app name only when you put it at `branding/logo.png` in your data folder; IADB does not include it.
 
 ## Ambience
+
+The default, "Box of the Mission", shows the art of `backgrounds/Cover - <box>.jpg` for the mission being played (the Core Set cover otherwise), and the drawn starfield when there is no such picture.
 
 Seven animated scenes drawn by the app (deep space, space battle, Hoth, Bespin, Tatooine, Coruscant, Lothal) can be
 chosen in Settings, and a gallery shows the heroes and pictures of your own library.

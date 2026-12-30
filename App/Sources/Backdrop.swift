@@ -24,7 +24,7 @@ import UniformTypeIdentifiers
 
 /// What is behind the table. Every scene is drawn by the app; `picture` shows one of the player's own files.
 enum Backdrop: String, CaseIterable {
-    case space, battle, hoth, bespin, tatooine, coruscant, lothal, gallery, picture
+    case box, space, battle, hoth, bespin, tatooine, coruscant, lothal, gallery, picture
 
     static let key = "backdrop", motionKey = "backdropMotion", pictureKey = "backdropPicture", dimKey = "backdropDim",
                panelKey = "panelOpacity"
@@ -34,6 +34,7 @@ enum Backdrop: String, CaseIterable {
 
     var title: LocalizedStringKey {
         switch self {
+        case .box: "Box of the Mission"
         case .space: "Deep Space"
         case .battle: "Space Battle"
         case .gallery: "Game Gallery"
@@ -72,7 +73,7 @@ struct BackdropView: View {
     @Environment(Store.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.controlActiveState) private var activity
-    @AppStorage(Backdrop.key) private var chosen = Backdrop.space
+    @AppStorage(Backdrop.key) private var chosen = Backdrop.box
     @AppStorage(Backdrop.motionKey) private var motion = true
     @AppStorage(Backdrop.pictureKey) private var pictureName = ""
     @AppStorage(Backdrop.dimKey) private var dim = 0.35
@@ -80,13 +81,16 @@ struct BackdropView: View {
 
     var body: some View {
         // A missing picture leaves the sky rather than a blank window.
-        let scene = chosen == .picture && picture == nil ? .space : chosen
+        let scene = (chosen == .picture || chosen == .box) && picture == nil ? .space : chosen
         ZStack {
             Theme.background
             if scene == .gallery {
                 Gallery(moving: motion && !reduceMotion && activity != .inactive)
-            } else if scene == .picture, let picture {
-                Color.clear.overlay { Image(nsImage: picture).resizable().scaledToFill() }.clipped()
+            } else if scene == .picture || scene == .box, let picture {
+                Color.clear.overlay {
+                    Image(nsImage: picture).resizable().scaledToFill()
+                }
+                .clipped()
             } else {
                 Canvas { Scenery.still(scene, in: &$0, size: $1) }
                 // Nothing moves, and nothing is spent, while the window is in the background.
@@ -99,9 +103,24 @@ struct BackdropView: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .onChange(of: pictureName, initial: true) {
-            picture = pictureName.isEmpty ? nil : NSImage(contentsOf: Backdrop.folder(in: store.root).appending(path: pictureName))
+        .onChange(of: file, initial: true) {
+            picture = file.isEmpty ? nil : NSImage(contentsOf: Backdrop.folder(in: store.root).appending(path: file))
+            // A box cover has its titles at the top and the foot: only the art between them is shown.
+            if chosen == .box, let cover = picture?.cgImage(forProposedRect: nil, context: nil, hints: nil),
+               let art = cover.cropping(to: CGRect(x: 0, y: Double(cover.height) * 0.32,
+                                                   width: Double(cover.width), height: Double(cover.height) * 0.52)) {
+                picture = NSImage(cgImage: art, size: NSSize(width: art.width, height: art.height))
+            }
         }
+    }
+
+    /// The picture to show: the one chosen, or the cover of the box the mission being played comes from.
+    private var file: String {
+        guard chosen == .box else { return pictureName }
+        let box = store.db.session.missionCard.flatMap { store.cardIndex.facets[$0]?.values[.box]?.first?.name }
+        let covers = Backdrop.pictures(in: store.root).filter { $0.hasPrefix("Cover - ") }
+        let cover = { (name: String) in covers.first { ($0 as NSString).deletingPathExtension == "Cover - \(name)" } }
+        return box.flatMap(cover) ?? cover("Core Set") ?? ""
     }
 }
 
@@ -179,7 +198,7 @@ private enum Scenery {
     static func still(_ scene: Backdrop, in context: inout GraphicsContext, size: CGSize) {
         let w = size.width, h = size.height
         switch scene {
-        case .space, .picture, .gallery:
+        case .space, .picture, .gallery, .box:
             sky(&context, size, [rgb(4, 5, 9), rgb(9, 18, 42), rgb(4, 5, 9)])
             glow(&context, at: CGPoint(x: w * 0.82, y: h * 0.16), radius: 4, color: rgb(190, 214, 255))
             nebula(&context, size, [rgb(96, 64, 160, 0.20), rgb(40, 110, 170, 0.18), rgb(160, 60, 110, 0.12)])
@@ -229,7 +248,7 @@ private enum Scenery {
     static func moving(_ scene: Backdrop, in context: inout GraphicsContext, size: CGSize, time: Double) {
         let w = size.width, h = size.height
         switch scene {
-        case .space, .picture, .gallery:
+        case .space, .picture, .gallery, .box:
             stars(&context, size, time: time, count: Int(w * h / 2600))
             shootingStar(&context, size, time: time)
             ship(&context, at: CGPoint(x: wrap(time * 11, w + 600) - 300, y: h * 0.27), length: 74, forward: true,
@@ -511,7 +530,7 @@ private enum Scenery {
 
 struct AmbienceSettings: View {
     @Environment(Store.self) private var store
-    @AppStorage(Backdrop.key) private var chosen = Backdrop.space
+    @AppStorage(Backdrop.key) private var chosen = Backdrop.box
     @AppStorage(Backdrop.motionKey) private var motion = true
     @AppStorage(Backdrop.pictureKey) private var pictureName = ""
     @AppStorage(Backdrop.dimKey) private var dim = 0.35
